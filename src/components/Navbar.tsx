@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { PlusCircle, LogIn, LogOut } from 'lucide-react';
+import { PlusCircle, LogIn, LogOut, Download } from 'lucide-react';
 
 export default function Navbar() {
   const router = useRouter();
@@ -45,6 +45,14 @@ export default function Navbar() {
       </Link>
 
       <div className="flex items-center gap-3">
+        <Link
+          href="/download-agent"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3.5 py-2 rounded-lg transition"
+        >
+          <Download className="w-4 h-4" />
+          Download C-Agent
+        </Link>
+
         {role === 'recruiter' && (
           <>
             <Link
