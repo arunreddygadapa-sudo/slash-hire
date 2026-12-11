@@ -18,6 +18,9 @@ import {
   Check,
   X,
   Video,
+  PlayCircle,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 
 interface Job {
@@ -34,6 +37,17 @@ interface Interview {
   status: string;
 }
 
+interface AIScreening {
+  id: string;
+  application_id: string;
+  status: 'pending' | 'in_progress' | 'passed' | 'failed';
+  ai_score: number;
+  ai_feedback: string | null;
+  video_url: string | null;
+  questions: string[] | null;
+  answers: string[] | null;
+}
+
 interface Application {
   id: string;
   job_id: string;
@@ -42,13 +56,14 @@ interface Application {
   candidate_phone: string | null;
   resume_url: string;
   ats_match_score: number | null;
-  stage: 'applied' | 'screened' | 'interview' | 'offered' | 'rejected';
+  stage: 'applied' | 'screened' | 'shortlisted' | 'interview' | 'offered' | 'rejected';
   created_at: string;
   jobs?: { title: string } | null;
   interviews?: Interview[];
+  ai_screenings?: AIScreening[];
 }
 
-const STAGES: { key: Application['stage']; label: string; badgeColor: string }[] = [
+const STAGES: { key: 'applied' | 'screened' | 'interview' | 'offered' | 'rejected'; label: string; badgeColor: string }[] = [
   { key: 'applied', label: 'Applied', badgeColor: 'bg-slate-100 text-slate-700' },
   { key: 'screened', label: 'AI Screened', badgeColor: 'bg-blue-100 text-blue-700' },
   { key: 'interview', label: 'Interview', badgeColor: 'bg-amber-100 text-amber-800' },
@@ -75,6 +90,13 @@ export default function AtsPipelinePage() {
   const [savingInterview, setSavingInterview] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
+  // Video AI Report Modal State
+  const [viewingReport, setViewingReport] = useState<{
+    candidateName: string;
+    jobTitle: string;
+    screening: AIScreening;
+  } | null>(null);
+
   async function fetchData() {
     setLoading(true);
 
@@ -82,7 +104,7 @@ export default function AtsPipelinePage() {
       supabase.from('jobs').select('id, title').order('created_at', { ascending: false }),
       supabase
         .from('applications')
-        .select('*, jobs(title), interviews(*)')
+        .select('*, jobs(title), interviews(*), ai_screenings(*)')
         .order('ats_match_score', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false }),
     ]);
@@ -123,7 +145,6 @@ export default function AtsPipelinePage() {
     const agentCode = generateAgentCode();
 
     try {
-      // 1. Insert new interview with unique C-Agent pairing code
       const { data: newInterview, error: interviewError } = await supabase
         .from('interviews')
         .insert([
@@ -140,7 +161,6 @@ export default function AtsPipelinePage() {
 
       if (interviewError) throw interviewError;
 
-      // 2. Automatically move candidate to the 'interview' stage
       const { error: stageError } = await supabase
         .from('applications')
         .update({ stage: 'interview' })
@@ -148,7 +168,6 @@ export default function AtsPipelinePage() {
 
       if (stageError) throw stageError;
 
-      // 3. Update UI immediately
       setApplications((prev) =>
         prev.map((app) =>
           app.id === schedulingApp.id
@@ -161,7 +180,6 @@ export default function AtsPipelinePage() {
         )
       );
 
-      // Reset and close modal
       setSchedulingApp(null);
       setScheduledAt('');
       setMeetingLink('');
@@ -232,7 +250,11 @@ export default function AtsPipelinePage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 min-w-[1150px]">
             {STAGES.map((stageObj) => {
-              const stageApps = filteredApps.filter((a) => a.stage === stageObj.key);
+              const stageApps = filteredApps.filter((a) =>
+                stageObj.key === 'screened'
+                  ? a.stage === 'screened' || a.stage === 'shortlisted'
+                  : a.stage === stageObj.key
+              );
 
               return (
                 <div
@@ -262,6 +284,14 @@ export default function AtsPipelinePage() {
                             ? app.interviews[app.interviews.length - 1]
                             : null;
 
+                        const latestScreening =
+                          app.ai_screenings && app.ai_screenings.length > 0
+                            ? app.ai_screenings[app.ai_screenings.length - 1]
+                            : null;
+
+                        const normalizedStage =
+                          app.stage === 'shortlisted' ? 'screened' : app.stage;
+
                         return (
                           <div
                             key={app.id}
@@ -279,6 +309,7 @@ export default function AtsPipelinePage() {
                               </div>
 
                               <span
+                                title="Resume ATS Match Score"
                                 className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-md shrink-0 ${
                                   app.ats_match_score !== null
                                     ? app.ats_match_score >= 70
@@ -290,7 +321,7 @@ export default function AtsPipelinePage() {
                                 <Sparkles className="w-3 h-3" />
                                 {app.ats_match_score !== null
                                   ? `${app.ats_match_score}%`
-                                  : 'Pending'}
+                                  : 'ATS'}
                               </span>
                             </div>
 
@@ -309,6 +340,60 @@ export default function AtsPipelinePage() {
                                 </div>
                               )}
                             </div>
+
+                            {/* Round 1 Video AI Screening Result Box */}
+                            {latestScreening &&
+                              (latestScreening.status === 'passed' ||
+                                latestScreening.status === 'failed') && (
+                                <div
+                                  className={`p-2.5 rounded-lg border space-y-1.5 ${
+                                    latestScreening.status === 'passed'
+                                      ? 'bg-emerald-50/70 border-emerald-200'
+                                      : 'bg-rose-50/70 border-rose-200'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <span
+                                      className={`inline-flex items-center gap-1 text-[11px] font-bold ${
+                                        latestScreening.status === 'passed'
+                                          ? 'text-emerald-800'
+                                          : 'text-rose-800'
+                                      }`}
+                                    >
+                                      {latestScreening.status === 'passed' ? (
+                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                      ) : (
+                                        <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                                      )}
+                                      AI Round 1: {latestScreening.ai_score}/100
+                                    </span>
+                                  </div>
+
+                                  {latestScreening.ai_feedback && (
+                                    <p className="text-[11px] text-slate-600 line-clamp-2">
+                                      {latestScreening.ai_feedback}
+                                    </p>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setViewingReport({
+                                        candidateName:
+                                          app.candidate_name || 'Unnamed Candidate',
+                                        jobTitle: app.jobs?.title || 'Role',
+                                        screening: latestScreening,
+                                      })
+                                    }
+                                    className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 bg-white hover:bg-slate-50 border border-slate-200 rounded text-[11px] font-semibold text-slate-800 transition"
+                                  >
+                                    <PlayCircle className="w-3.5 h-3.5 text-indigo-600" />
+                                    {latestScreening.video_url
+                                      ? 'Watch Video & AI Report'
+                                      : 'View AI Report'}
+                                  </button>
+                                </div>
+                              )}
 
                             {/* C-Agent Pairing Box (Shown once an interview is scheduled) */}
                             {latestInterview && (
@@ -390,7 +475,7 @@ export default function AtsPipelinePage() {
                               </label>
                               <select
                                 disabled={updatingId === app.id}
-                                value={app.stage}
+                                value={normalizedStage}
                                 onChange={(e) =>
                                   handleStageChange(
                                     app.id,
@@ -418,6 +503,92 @@ export default function AtsPipelinePage() {
         )}
       </main>
 
+      {/* Video AI Screening Report Modal */}
+      {viewingReport && (
+        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl border border-slate-200 space-y-5">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Round 1 Video AI Report — {viewingReport.candidateName}
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Role: {viewingReport.jobTitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingReport(null)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Score & Feedback */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <span
+                  className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${
+                    viewingReport.screening.status === 'passed'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-rose-100 text-rose-800'
+                  }`}
+                >
+                  {viewingReport.screening.status === 'passed' ? 'Passed' : 'Failed'}
+                </span>
+                <p className="text-sm text-slate-700 mt-2">
+                  {viewingReport.screening.ai_feedback || 'No feedback available.'}
+                </p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-xs text-slate-500 uppercase font-semibold">AI Score</p>
+                <p className="text-3xl font-bold text-slate-900">
+                  {viewingReport.screening.ai_score}/100
+                </p>
+              </div>
+            </div>
+
+            {/* Recorded Video Player */}
+            {viewingReport.screening.video_url && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Recorded Video Interview
+                </h3>
+                <video
+                  src={viewingReport.screening.video_url}
+                  controls
+                  className="w-full max-h-72 rounded-xl bg-black"
+                />
+              </div>
+            )}
+
+            {/* Q&A Transcript */}
+            {Array.isArray(viewingReport.screening.questions) &&
+              viewingReport.screening.questions.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Questions & Spoken Transcript
+                  </h3>
+                  {viewingReport.screening.questions.map((q, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5"
+                    >
+                      <p className="text-xs font-semibold text-slate-900">
+                        Q{idx + 1}: {q}
+                      </p>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {viewingReport.screening.answers?.[idx] || 'No answer recorded.'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+          </div>
+        </div>
+      )}
+
       {/* Schedule Interview Modal */}
       {schedulingApp && (
         <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
@@ -426,7 +597,10 @@ export default function AtsPipelinePage() {
               <div>
                 <h2 className="text-lg font-bold text-slate-900">Schedule Interview</h2>
                 <p className="text-xs text-slate-500">
-                  Candidate: <span className="font-medium text-slate-700">{schedulingApp.candidate_name}</span>
+                  Candidate:{' '}
+                  <span className="font-medium text-slate-700">
+                    {schedulingApp.candidate_name}
+                  </span>
                 </p>
               </div>
               <button
@@ -468,7 +642,9 @@ export default function AtsPipelinePage() {
               <div className="p-3 bg-indigo-50 border border-indigo-100 rounded-lg text-xs text-indigo-800 flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                 <span>
-                  A unique <strong>C-Agent Pairing Code</strong> (e.g., <code>CHIRE-8492</code>) will be generated automatically for live AI-usage detection.
+                  A unique <strong>C-Agent Pairing Code</strong> (e.g.,{' '}
+                  <code>CHIRE-8492</code>) will be generated automatically for live AI-usage
+                  detection.
                 </span>
               </div>
 
