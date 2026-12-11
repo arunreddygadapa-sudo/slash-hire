@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { PlusCircle, LogIn, LogOut, Download } from 'lucide-react';
+import { PlusCircle, LogIn, LogOut, Download, Shield } from 'lucide-react';
 
 export default function Navbar() {
   const router = useRouter();
@@ -53,8 +53,17 @@ export default function Navbar() {
           Download C-Agent
         </Link>
 
-        {role === 'recruiter' && (
+        {(role === 'recruiter' || role === 'admin') && (
           <>
+            {role === 'admin' && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition"
+              >
+                <Shield className="w-4 h-4" />
+                Admin Portal
+              </Link>
+            )}
             <Link
               href="/employer/pipeline"
               className="text-sm font-medium text-slate-700 hover:text-blue-600 px-3 py-2 rounded-lg transition"
