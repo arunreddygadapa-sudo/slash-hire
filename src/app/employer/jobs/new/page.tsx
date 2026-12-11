@@ -25,24 +25,27 @@ export default function PostJobPage() {
       .map((skill) => skill.trim())
       .filter((skill) => skill.length > 0);
 
-    const { error } = await supabase.from('jobs').insert([
-      {
-        title: formData.title,
-        location: formData.location,
-        salary_range: formData.salary_range,
-        required_skills: skillsArray,
-        description: formData.description,
-        status: 'open',
-      },
-    ]);
+    const { data: newJob, error } = await supabase
+      .from('jobs')
+      .insert([
+        {
+          title: formData.title,
+          location: formData.location,
+          salary_range: formData.salary_range,
+          required_skills: skillsArray,
+          description: formData.description,
+          status: 'open',
+        },
+      ])
+      .select('id')
+      .single();
 
     setLoading(false);
 
     if (error) {
       alert('Error posting job: ' + error.message);
-    } else {
-      alert('Job posted successfully!');
-      router.push('/');
+    } else if (newJob) {
+      router.push(`/employer/jobs/${newJob.id}/matches`);
     }
   };
 
@@ -51,7 +54,7 @@ export default function PostJobPage() {
       <div className="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-sm border border-slate-200">
         <h1 className="text-2xl font-bold text-slate-900 mb-2">Post a New Job on C-Hiring</h1>
         <p className="text-sm text-slate-500 mb-6">
-          Add mandatory ATS keywords so C-Hiring can automatically score incoming resumes.
+          Add mandatory ATS keywords so C-Hiring can automatically match candidates and score incoming resumes.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -136,7 +139,7 @@ export default function PostJobPage() {
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition disabled:opacity-50"
           >
-            {loading ? 'Publishing Job...' : 'Publish Job'}
+            {loading ? 'Publishing & Matching...' : 'Publish Job & View Matches'}
           </button>
         </form>
       </div>
