@@ -40,14 +40,21 @@ export default function Navbar() {
 
   return (
     <nav className="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
-      <Link href="/" className="text-xl font-bold text-blue-600 tracking-tight">
-        Slash Hire
+      <Link href="/" className="flex items-center gap-2.5">
+        <img
+          src="/logo.png"
+          alt="Slash Hire Logo"
+          className="h-9 w-9 object-contain"
+        />
+        <span className="text-xl font-bold tracking-tight text-teal-800">
+          Slash <span className="text-amber-600">Hire</span>
+        </span>
       </Link>
 
       <div className="flex items-center gap-3">
         <Link
           href="/download-agent"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3.5 py-2 rounded-lg transition"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-lg transition"
         >
           <Download className="w-4 h-4" />
           Download C-Agent
@@ -66,19 +73,19 @@ export default function Navbar() {
             )}
             <Link
               href="/employer/talent-pool"
-              className="text-sm font-medium text-slate-700 hover:text-blue-600 px-3 py-2 rounded-lg transition"
+              className="text-sm font-medium text-slate-700 hover:text-teal-700 px-3 py-2 rounded-lg transition"
             >
               Talent Pool
             </Link>
             <Link
               href="/employer/pipeline"
-              className="text-sm font-medium text-slate-700 hover:text-blue-600 px-3 py-2 rounded-lg transition"
+              className="text-sm font-medium text-slate-700 hover:text-teal-700 px-3 py-2 rounded-lg transition"
             >
               ATS Pipeline
             </Link>
             <Link
               href="/employer/jobs/new"
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
+              className="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
             >
               <PlusCircle className="w-4 h-4" />
               Post a Job

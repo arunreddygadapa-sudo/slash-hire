@@ -25,7 +25,7 @@ async function JobList() {
         jobs.map((job) => (
           <div
             key={job.id}
-            className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-blue-300 transition"
+            className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-teal-300 transition"
           >
             <div className="flex justify-between items-start">
               <div>
@@ -53,7 +53,7 @@ async function JobList() {
               {job.required_skills?.map((skill: string, idx: number) => (
                 <span
                   key={idx}
-                  className="bg-blue-50 text-blue-700 text-xs font-medium px-2.5 py-1 rounded-full"
+                  className="bg-teal-50 text-teal-700 text-xs font-medium px-2.5 py-1 rounded-full"
                 >
                   {skill}
                 </span>

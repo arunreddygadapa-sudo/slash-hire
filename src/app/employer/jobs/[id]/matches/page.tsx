@@ -139,7 +139,7 @@ function JobMatchesContent() {
               <ArrowLeft className="w-4 h-4" /> Go to ATS Pipeline
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-indigo-600" />
+              <Sparkles className="w-6 h-6 text-amber-600" />
               Instant Talent Pool Matches
             </h1>
             {job && (
@@ -202,7 +202,7 @@ function JobMatchesContent() {
                           key={skill}
                           className={`px-2 py-0.5 text-xs rounded-md ${
                             isMatched
-                              ? 'bg-indigo-100 text-indigo-700 font-medium'
+                              ? 'bg-amber-100 text-amber-700 font-medium'
                               : 'bg-slate-100 text-slate-600'
                           }`}
                         >
@@ -232,7 +232,7 @@ function JobMatchesContent() {
                   ) : (
                     <button
                       onClick={() => handleAddToPipeline(c)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition"
                     >
                       <UserPlus className="w-4 h-4" /> Add to Pipeline
                     </button>

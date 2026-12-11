@@ -121,7 +121,7 @@ function LiveInterviewContent() {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
         <p className="text-slate-600">Interview not found.</p>
-        <Link href="/employer/pipeline" className="text-blue-600 hover:underline">
+        <Link href="/employer/pipeline" className="text-teal-600 hover:underline">
           Back to ATS Pipeline
         </Link>
       </div>
@@ -165,7 +165,7 @@ function LiveInterviewContent() {
             </h1>
             <p className="text-xs text-slate-500">
               C-Agent Code:{' '}
-              <span className="font-mono font-bold text-indigo-600">
+              <span className="font-mono font-bold text-amber-600">
                 {interview.agent_session_code}
               </span>
             </p>
@@ -183,7 +183,7 @@ function LiveInterviewContent() {
               href={interview.meeting_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+              className="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
             >
               <Video className="w-4 h-4" /> Join Video Call
             </a>
@@ -200,7 +200,7 @@ function LiveInterviewContent() {
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                 Candidate Info
               </h2>
-              <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+              <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-200">
                 <Sparkles className="w-3.5 h-3.5" />
                 ATS: {app?.ats_match_score !== null ? `${app?.ats_match_score}%` : 'N/A'}
               </span>

@@ -72,7 +72,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
         <div className="text-center mb-6">
-          <Link href="/" className="text-2xl font-bold text-blue-600 tracking-tight">
+          <Link href="/" className="text-2xl font-bold text-teal-600 tracking-tight">
             Slash Hire
           </Link>
           <p className="text-sm text-slate-500 mt-1">
@@ -96,7 +96,7 @@ export default function LoginPage() {
                   onClick={() => setRole('recruiter')}
                   className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs font-semibold transition ${
                     role === 'recruiter'
-                      ? 'bg-blue-50 border-blue-600 text-blue-700'
+                      ? 'bg-teal-50 border-teal-600 text-teal-700'
                       : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -107,7 +107,7 @@ export default function LoginPage() {
                   onClick={() => setRole('candidate')}
                   className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs font-semibold transition ${
                     role === 'candidate'
-                      ? 'bg-blue-50 border-blue-600 text-blue-700'
+                      ? 'bg-teal-50 border-teal-600 text-teal-700'
                       : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -125,7 +125,7 @@ export default function LoginPage() {
                     placeholder="Arun Kumar"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
                   />
                 </div>
               </div>
@@ -142,7 +142,7 @@ export default function LoginPage() {
                 placeholder="you@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
               />
             </div>
           </div>
@@ -158,7 +158,7 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
               />
             </div>
           </div>
@@ -166,7 +166,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-lg transition disabled:opacity-50"
+            className="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-lg transition disabled:opacity-50"
           >
             {loading ? 'Please wait...' : isSignUp ? 'Create Account' : 'Sign In'}
           </button>
@@ -180,7 +180,7 @@ export default function LoginPage() {
               setIsSignUp(!isSignUp);
               setErrorMsg('');
             }}
-            className="text-blue-600 font-semibold hover:underline"
+            className="text-teal-600 font-semibold hover:underline"
           >
             {isSignUp ? 'Sign In' : 'Sign Up'}
           </button>

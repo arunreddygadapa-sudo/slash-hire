@@ -66,7 +66,7 @@ interface Application {
 
 const STAGES: { key: 'applied' | 'screened' | 'interview' | 'offered' | 'rejected'; label: string; badgeColor: string }[] = [
   { key: 'applied', label: 'Applied', badgeColor: 'bg-slate-100 text-slate-700' },
-  { key: 'screened', label: 'AI Screened', badgeColor: 'bg-blue-100 text-blue-700' },
+  { key: 'screened', label: 'AI Screened', badgeColor: 'bg-teal-100 text-teal-700' },
   { key: 'interview', label: 'Interview', badgeColor: 'bg-amber-100 text-amber-800' },
   { key: 'offered', label: 'Offered', badgeColor: 'bg-green-100 text-green-700' },
   { key: 'rejected', label: 'Rejected', badgeColor: 'bg-red-100 text-red-700' },
@@ -249,7 +249,7 @@ export default function AtsPipelinePage() {
           </Link>
           <span className="text-slate-300">|</span>
           <h1 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Users className="w-5 h-5 text-blue-600" />
+            <Users className="w-5 h-5 text-teal-600" />
             Slash Hire ATS Pipeline
           </h1>
         </div>
@@ -258,7 +258,7 @@ export default function AtsPipelinePage() {
           <select
             value={selectedJobId}
             onChange={(e) => setSelectedJobId(e.target.value)}
-            className="text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-blue-600 outline-none"
+            className="text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-teal-600 outline-none"
           >
             <option value="all">All Jobs ({applications.length} applicants)</option>
             {jobs.map((job) => (
@@ -270,7 +270,7 @@ export default function AtsPipelinePage() {
 
           <Link
             href="/employer/jobs/new"
-            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
+            className="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
           >
             <PlusCircle className="w-4 h-4" /> Post Job
           </Link>
@@ -337,7 +337,7 @@ export default function AtsPipelinePage() {
                                 <h3 className="font-semibold text-sm text-slate-900">
                                   {app.candidate_name || 'Unnamed Candidate'}
                                 </h3>
-                                <p className="text-xs text-blue-600 font-medium mt-0.5">
+                                <p className="text-xs text-teal-600 font-medium mt-0.5">
                                   {app.jobs?.title || 'Role'}
                                 </p>
                               </div>
@@ -421,7 +421,7 @@ export default function AtsPipelinePage() {
                                     }
                                     className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 bg-white hover:bg-slate-50 border border-slate-200 rounded text-[11px] font-semibold text-slate-800 transition"
                                   >
-                                    <PlayCircle className="w-3.5 h-3.5 text-indigo-600" />
+                                    <PlayCircle className="w-3.5 h-3.5 text-amber-600" />
                                     {latestScreening.video_url
                                       ? 'Watch Video & AI Report'
                                       : 'View AI Report'}
@@ -431,10 +431,10 @@ export default function AtsPipelinePage() {
 
                             {/* C-Agent Pairing Box (Shown once an interview is scheduled) */}
                             {latestInterview && (
-                              <div className="p-2.5 bg-indigo-50 border border-indigo-200 rounded-lg space-y-1.5">
+                              <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg space-y-1.5">
                                 <div className="flex items-center justify-between">
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-800">
-                                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800">
+                                    <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
                                     C-Agent Code
                                   </span>
                                   <button
@@ -442,18 +442,18 @@ export default function AtsPipelinePage() {
                                     onClick={() =>
                                       copyToClipboard(latestInterview.agent_session_code)
                                     }
-                                    className="inline-flex items-center gap-1 text-xs font-mono font-bold text-indigo-900 bg-white px-2 py-0.5 rounded border border-indigo-200 hover:bg-indigo-100 transition"
+                                    className="inline-flex items-center gap-1 text-xs font-mono font-bold text-amber-900 bg-white px-2 py-0.5 rounded border border-amber-200 hover:bg-amber-100 transition"
                                     title="Copy C-Agent Code"
                                   >
                                     {latestInterview.agent_session_code}
                                     {copiedCode === latestInterview.agent_session_code ? (
                                       <Check className="w-3 h-3 text-green-600" />
                                     ) : (
-                                      <Copy className="w-3 h-3 text-indigo-500" />
+                                      <Copy className="w-3 h-3 text-amber-500" />
                                     )}
                                   </button>
                                 </div>
-                                <p className="text-[11px] text-indigo-700">
+                                <p className="text-[11px] text-amber-700">
                                   {new Date(latestInterview.scheduled_at).toLocaleString([], {
                                     dateStyle: 'medium',
                                     timeStyle: 'short',
@@ -464,14 +464,14 @@ export default function AtsPipelinePage() {
                                     href={latestInterview.meeting_link}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 hover:underline"
+                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 hover:underline"
                                   >
                                     <Video className="w-3 h-3" /> Join Meeting
                                   </a>
                                 )}
                                 <Link
                                   href={`/employer/interviews/${latestInterview.id}`}
-                                  className="mt-1.5 flex items-center justify-center gap-1.5 w-full py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded transition"
+                                  className="mt-1.5 flex items-center justify-center gap-1.5 w-full py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold rounded transition"
                                 >
                                   <ShieldCheck className="w-3.5 h-3.5" />
                                   Open Live Integrity Monitor
@@ -522,7 +522,7 @@ export default function AtsPipelinePage() {
                               <button
                                 type="button"
                                 onClick={() => setSchedulingApp(app)}
-                                className="flex items-center justify-center gap-1.5 w-full py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs font-medium transition"
+                                className="flex items-center justify-center gap-1.5 w-full py-1.5 px-3 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-xs font-medium transition"
                               >
                                 <Calendar className="w-3.5 h-3.5" />
                                 {latestInterview ? 'Reschedule Interview' : 'Schedule Interview'}
@@ -543,7 +543,7 @@ export default function AtsPipelinePage() {
                                     e.target.value as Application['stage']
                                   )
                                 }
-                                className="w-full text-xs border border-slate-300 rounded-md px-2 py-1.5 bg-white text-slate-800 focus:ring-2 focus:ring-blue-600 outline-none disabled:opacity-50"
+                                className="w-full text-xs border border-slate-300 rounded-md px-2 py-1.5 bg-white text-slate-800 focus:ring-2 focus:ring-teal-600 outline-none disabled:opacity-50"
                               >
                                 {STAGES.map((s) => (
                                   <option key={s.key} value={s.key}>
@@ -683,7 +683,7 @@ export default function AtsPipelinePage() {
                   required
                   value={scheduledAt}
                   onChange={(e) => setScheduledAt(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none text-slate-900"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-600 outline-none text-slate-900"
                 />
               </div>
 
@@ -696,12 +696,12 @@ export default function AtsPipelinePage() {
                   placeholder="https://meet.google.com/abc-defg-hij"
                   value={meetingLink}
                   onChange={(e) => setMeetingLink(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none text-slate-900"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-600 outline-none text-slate-900"
                 />
               </div>
 
-              <div className="p-3 bg-indigo-50 border border-indigo-100 rounded-lg text-xs text-indigo-800 flex items-start gap-2">
-                <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+              <div className="p-3 bg-amber-50 border border-amber-100 rounded-lg text-xs text-amber-800 flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>
                   A unique <strong>C-Agent Pairing Code</strong> (e.g.,{' '}
                   <code>CHIRE-8492</code>) will be generated automatically for live AI-usage
@@ -720,7 +720,7 @@ export default function AtsPipelinePage() {
                 <button
                   type="submit"
                   disabled={savingInterview}
-                  className="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition disabled:opacity-50"
                 >
                   {savingInterview ? 'Scheduling...' : 'Confirm & Generate Code'}
                 </button>

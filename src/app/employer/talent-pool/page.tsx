@@ -128,7 +128,7 @@ export default function TalentPoolPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <Users className="w-6 h-6 text-blue-600" />
+              <Users className="w-6 h-6 text-teal-600" />
               Slash Hire Talent Pool
             </h1>
             <p className="text-sm text-slate-500 mt-1">
@@ -146,7 +146,7 @@ export default function TalentPoolPage() {
               placeholder="Search by skill (e.g., Python, React, Next.js), name, or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+              className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
             />
           </div>
 
@@ -157,7 +157,7 @@ export default function TalentPoolPage() {
               placeholder="Filter by location (e.g., Hyderabad)..."
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+              className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
             />
           </div>
         </div>
@@ -208,7 +208,7 @@ export default function TalentPoolPage() {
                     {(c.skills || []).map((skill) => (
                       <span
                         key={skill}
-                        className="px-2 py-0.5 text-xs bg-blue-50 text-blue-700 rounded-md font-medium"
+                        className="px-2 py-0.5 text-xs bg-teal-50 text-teal-700 rounded-md font-medium"
                       >
                         {skill}
                       </span>
@@ -268,7 +268,7 @@ export default function TalentPoolPage() {
                           type="button"
                           disabled={addingId === c.id}
                           onClick={() => handleAddToPipeline(c)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition disabled:opacity-50"
                         >
                           <UserPlus className="w-3.5 h-3.5" />
                           {addingId === c.id ? 'Adding...' : 'Add to Pipeline'}

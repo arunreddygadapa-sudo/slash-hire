@@ -204,7 +204,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="bg-white p-5 rounded-xl border border-slate-200">
             <p className="text-xs font-medium text-slate-500 uppercase">Talent Pool Profiles</p>
-            <p className="text-2xl font-bold text-indigo-600 mt-1">{stats.candidates}</p>
+            <p className="text-2xl font-bold text-amber-600 mt-1">{stats.candidates}</p>
           </div>
           <div className="bg-white p-5 rounded-xl border border-slate-200">
             <p className="text-xs font-medium text-slate-500 uppercase">AI Round 1 Passed</p>
@@ -366,7 +366,7 @@ export default function AdminDashboardPage() {
                         {(c.skills || []).map((s) => (
                           <span
                             key={s}
-                            className="px-2 py-0.5 text-xs bg-indigo-50 text-indigo-700 rounded"
+                            className="px-2 py-0.5 text-xs bg-amber-50 text-amber-700 rounded"
                           >
                             {s}
                           </span>
@@ -379,7 +379,7 @@ export default function AdminDashboardPage() {
                           href={c.resume_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-teal-600 hover:underline"
                         >
                           <FileText className="w-3.5 h-3.5" /> View PDF
                         </a>

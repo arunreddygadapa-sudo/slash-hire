@@ -20,7 +20,7 @@ export default function DownloadAgentPage() {
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-6">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+            <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
               <ShieldCheck className="w-8 h-8" />
             </div>
             <div>
@@ -40,7 +40,7 @@ export default function DownloadAgentPage() {
           <div className="pt-2">
             <a
               href={DOWNLOAD_URL}
-              className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3.5 rounded-xl transition shadow-sm"
+              className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3.5 rounded-xl transition shadow-sm"
             >
               <Download className="w-5 h-5" />
               Download C-Agent for Windows (.zip)

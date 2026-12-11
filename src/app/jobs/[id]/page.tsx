@@ -169,7 +169,7 @@ function JobDetailContent() {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
         <p className="text-slate-600">Job not found.</p>
-        <Link href="/" className="text-blue-600 hover:underline">
+        <Link href="/" className="text-teal-600 hover:underline">
           Back to Open Positions
         </Link>
       </div>
@@ -208,7 +208,7 @@ function JobDetailContent() {
                 {job.required_skills?.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="bg-blue-50 text-blue-700 text-xs font-medium px-3 py-1 rounded-full"
+                    className="bg-teal-50 text-teal-700 text-xs font-medium px-3 py-1 rounded-full"
                   >
                     {skill}
                   </span>
@@ -248,7 +248,7 @@ function JobDetailContent() {
                   type="text"
                   required
                   placeholder="e.g. Rahul Sharma"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                 />
@@ -262,7 +262,7 @@ function JobDetailContent() {
                   type="email"
                   required
                   placeholder="rahul@example.com"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
@@ -276,7 +276,7 @@ function JobDetailContent() {
                   type="tel"
                   required
                   placeholder="+91 98765 43210"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 />
@@ -290,7 +290,7 @@ function JobDetailContent() {
                   type="text"
                   required
                   placeholder="e.g. Hyderabad, India"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                 />
@@ -304,7 +304,7 @@ function JobDetailContent() {
                   type="text"
                   required
                   placeholder="React, Next.js, Node.js, SQL"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none text-slate-900"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
                   value={formData.skills}
                   onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
                 />
@@ -316,7 +316,7 @@ function JobDetailContent() {
                 </label>
                 <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition">
                   {resumeFile ? (
-                    <div className="flex items-center gap-2 text-sm text-blue-600 font-medium px-3 text-center">
+                    <div className="flex items-center gap-2 text-sm text-teal-600 font-medium px-3 text-center">
                       <FileText className="w-5 h-5 shrink-0" />
                       <span className="truncate max-w-[180px]">{resumeFile.name}</span>
                     </div>
@@ -338,7 +338,7 @@ function JobDetailContent() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-lg transition disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-lg transition disabled:opacity-50"
               >
                 <Sparkles className="w-4 h-4" />
                 {submitting ? 'Preparing AI Round 1...' : 'Apply & Start AI Screening'}
