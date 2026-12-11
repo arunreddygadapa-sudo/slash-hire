@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
@@ -35,7 +35,7 @@ function buildQuestions(job: JobRecord): string[] {
   ];
 }
 
-export default function AIScreeningPage() {
+function AIScreeningContent() {
   const params = useParams();
   const screeningId = params.id as string;
 
@@ -263,5 +263,19 @@ export default function AIScreeningPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function AIScreeningPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">
+          Loading AI Screening...
+        </div>
+      }
+    >
+      <AIScreeningContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
@@ -38,7 +38,7 @@ interface Candidate {
   matchedSkills: string[];
 }
 
-export default function JobMatchesPage() {
+function JobMatchesContent() {
   const params = useParams();
   const jobId = params.id as string;
 
@@ -244,5 +244,19 @@ export default function JobMatchesPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function JobMatchesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">
+          Loading Talent Pool matches...
+        </div>
+      }
+    >
+      <JobMatchesContent />
+    </Suspense>
   );
 }
