@@ -65,6 +65,12 @@ export default function Navbar() {
               </Link>
             )}
             <Link
+              href="/employer/talent-pool"
+              className="text-sm font-medium text-slate-700 hover:text-blue-600 px-3 py-2 rounded-lg transition"
+            >
+              Talent Pool
+            </Link>
+            <Link
               href="/employer/pipeline"
               className="text-sm font-medium text-slate-700 hover:text-blue-600 px-3 py-2 rounded-lg transition"
             >
