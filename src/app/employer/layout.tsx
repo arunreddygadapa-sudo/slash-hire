@@ -38,7 +38,7 @@ export default function EmployerLayout({ children }: { children: React.ReactNode
 
   if (!authorized) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-sm text-slate-500">
+      <div className="min-h-screen bg-transparent flex items-center justify-center text-sm text-slate-500">
         Verifying recruiter access...
       </div>
     );

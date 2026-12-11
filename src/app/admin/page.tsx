@@ -151,7 +151,7 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="min-h-screen bg-transparent flex flex-col">
         <Navbar />
         <div className="flex-1 flex items-center justify-center text-slate-500">
           Verifying Admin access...
@@ -162,7 +162,7 @@ export default function AdminDashboardPage() {
 
   if (!authorized) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="min-h-screen bg-transparent flex flex-col">
         <Navbar />
         <div className="flex-1 flex flex-col items-center justify-center gap-2 text-center p-6">
           <Shield className="w-12 h-12 text-rose-500" />
@@ -176,7 +176,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto py-8 px-4 space-y-6">
@@ -248,7 +248,7 @@ export default function AdminDashboardPage() {
 
         {/* Tab 1: Users & Roles */}
         {activeTab === 'users' && (
-          <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <div className="glass-card overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>
@@ -286,7 +286,7 @@ export default function AdminDashboardPage() {
 
         {/* Tab 2: All Jobs */}
         {activeTab === 'jobs' && (
-          <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <div className="glass-card overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>
@@ -340,7 +340,7 @@ export default function AdminDashboardPage() {
 
         {/* Tab 3: Central Talent Pool */}
         {activeTab === 'talent' && (
-          <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <div className="glass-card overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>

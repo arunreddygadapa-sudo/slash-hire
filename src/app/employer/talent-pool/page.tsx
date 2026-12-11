@@ -120,7 +120,7 @@ export default function TalentPoolPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto py-8 px-4 space-y-6">
@@ -164,11 +164,11 @@ export default function TalentPoolPage() {
 
         {/* Results */}
         {loading ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500">
+          <div className="glass-card p-12 text-center text-slate-500">
             Loading Talent Pool...
           </div>
         ) : filteredCandidates.length === 0 ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-12 text-center space-y-2">
+          <div className="glass-card p-12 text-center space-y-2">
             <Users className="w-10 h-10 text-slate-300 mx-auto" />
             <p className="text-slate-700 font-medium">No matching candidates found.</p>
             <p className="text-xs text-slate-500">
@@ -180,7 +180,7 @@ export default function TalentPoolPage() {
             {filteredCandidates.map((c) => (
               <div
                 key={c.id}
-                className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="glass-card p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 {/* Candidate Info */}
                 <div className="space-y-2">

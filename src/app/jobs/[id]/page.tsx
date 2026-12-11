@@ -159,7 +159,7 @@ function JobDetailContent() {
 
   if (loadingJob) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">
+      <div className="min-h-screen bg-transparent flex items-center justify-center text-slate-500">
         Loading job details...
       </div>
     );
@@ -167,7 +167,7 @@ function JobDetailContent() {
 
   if (!job) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center gap-4">
         <p className="text-slate-600">Job not found.</p>
         <Link href="/" className="text-teal-600 hover:underline">
           Back to Open Positions
@@ -177,7 +177,7 @@ function JobDetailContent() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4">
+    <div className="min-h-screen bg-transparent py-10 px-4">
       <div className="max-w-4xl mx-auto">
         <Link
           href="/"
@@ -355,7 +355,7 @@ export default function JobDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">
+        <div className="min-h-screen bg-transparent flex items-center justify-center text-slate-500">
           Loading job details...
         </div>
       }

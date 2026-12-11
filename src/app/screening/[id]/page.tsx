@@ -341,7 +341,7 @@ function VideoAIScreeningContent() {
 
   if (!screening || !job) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="min-h-screen bg-transparent flex flex-col">
         <Navbar />
         <div className="flex-1 flex flex-col items-center justify-center gap-3">
           <p className="text-slate-600">Screening session not found.</p>

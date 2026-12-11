@@ -237,7 +237,7 @@ export default function AtsPipelinePage() {
       : applications.filter((app) => app.job_id === selectedJobId);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col">
       {/* Top Navbar */}
       <nav className="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
         <div className="flex items-center gap-4">
@@ -329,7 +329,7 @@ export default function AtsPipelinePage() {
                         return (
                           <div
                             key={app.id}
-                            className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3"
+                            className="glass-card p-4 space-y-3"
                           >
                             {/* Name + ATS Score */}
                             <div className="flex items-start justify-between gap-2">

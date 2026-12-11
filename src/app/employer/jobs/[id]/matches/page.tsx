@@ -126,7 +126,7 @@ function JobMatchesContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-5xl w-full mx-auto py-10 px-4 space-y-6">
@@ -152,11 +152,11 @@ function JobMatchesContent() {
         </div>
 
         {loading ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-500">
+          <div className="glass-card p-10 text-center text-slate-500">
             Scanning Talent Pool for matching candidates...
           </div>
         ) : matches.length === 0 ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-10 text-center space-y-2">
+          <div className="glass-card p-10 text-center space-y-2">
             <Users className="w-10 h-10 text-slate-300 mx-auto" />
             <p className="text-slate-700 font-medium">No matching candidates in the database yet.</p>
             <p className="text-sm text-slate-500">
@@ -168,7 +168,7 @@ function JobMatchesContent() {
             {matches.map((c) => (
               <div
                 key={c.id}
-                className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm"
+                className="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm"
               >
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
@@ -251,7 +251,7 @@ export default function JobMatchesPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">
+        <div className="min-h-screen bg-transparent flex items-center justify-center text-slate-500">
           Loading Talent Pool matches...
         </div>
       }

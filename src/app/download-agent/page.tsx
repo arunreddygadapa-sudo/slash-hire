@@ -7,7 +7,7 @@ const DOWNLOAD_URL =
 
 export default function DownloadAgentPage() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-3xl w-full mx-auto py-12 px-4">

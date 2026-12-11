@@ -111,7 +111,7 @@ function LiveInterviewContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">
+      <div className="min-h-screen bg-transparent flex items-center justify-center text-slate-500">
         Loading Live Interview Command Center...
       </div>
     );
@@ -119,7 +119,7 @@ function LiveInterviewContent() {
 
   if (!interview) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center gap-4">
         <p className="text-slate-600">Interview not found.</p>
         <Link href="/employer/pipeline" className="text-teal-600 hover:underline">
           Back to ATS Pipeline
@@ -132,7 +132,7 @@ function LiveInterviewContent() {
   const hasAlerts = alerts.length > 0;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col">
       {/* Live Pop-up Alert Toast */}
       {latestToast && (
         <div className="fixed top-5 right-5 z-50 max-w-sm bg-red-600 text-white p-4 rounded-xl shadow-2xl border border-red-400 animate-bounce">
@@ -243,7 +243,7 @@ function LiveInterviewContent() {
         </div>
 
         {/* Right Column: Live C-Agent Integrity Feed */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div className="lg:col-span-2 glass-card shadow-sm flex flex-col overflow-hidden">
           <div
             className={`px-6 py-4 border-b flex items-center justify-between ${
               hasAlerts
@@ -325,7 +325,7 @@ export default function LiveInterviewPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">
+        <div className="min-h-screen bg-transparent flex items-center justify-center text-slate-500">
           Loading Live Interview Command Center...
         </div>
       }
