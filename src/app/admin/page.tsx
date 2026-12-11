@@ -168,7 +168,7 @@ export default function AdminDashboardPage() {
           <Shield className="w-12 h-12 text-rose-500" />
           <h1 className="text-xl font-bold text-slate-900">Access Denied</h1>
           <p className="text-sm text-slate-600">
-            This portal is restricted to C-Hiring Administrators.
+            This portal is restricted to Slash Hire Administrators.
           </p>
         </div>
       </div>
@@ -185,7 +185,7 @@ export default function AdminDashboardPage() {
             <Shield className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">C-Hiring Admin Portal</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Slash Hire Admin Portal</h1>
             <p className="text-sm text-slate-500">
               Manage recruiters, jobs, and the central candidate database.
             </p>

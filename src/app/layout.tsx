@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "C-Hiring | AI-Verified Hiring & ATS",
+  title: "Slash Hire | AI-Verified Hiring & ATS",
   description:
     "End-to-end ATS platform with real-time C-Agent interview integrity monitoring.",
 };

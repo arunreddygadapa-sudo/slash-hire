@@ -52,9 +52,9 @@ export default function PostJobPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-10 px-4">
       <div className="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-sm border border-slate-200">
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">Post a New Job on C-Hiring</h1>
+        <h1 className="text-2xl font-bold text-slate-900 mb-2">Post a New Job on Slash Hire</h1>
         <p className="text-sm text-slate-500 mb-6">
-          Add mandatory ATS keywords so C-Hiring can automatically match candidates and score incoming resumes.
+          Add mandatory ATS keywords so Slash Hire can automatically match candidates and score incoming resumes.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">

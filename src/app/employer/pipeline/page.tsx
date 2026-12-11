@@ -79,7 +79,7 @@ function generateAgentCode() {
 
 function buildInviteMessage(app: Application, interview: Interview) {
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://c-hiring.vercel.app';
+    typeof window !== 'undefined' ? window.location.origin : 'https://Slash Hire.vercel.app';
   const dateStr = new Date(interview.scheduled_at).toLocaleString([], {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -87,7 +87,7 @@ function buildInviteMessage(app: Application, interview: Interview) {
 
   return `Hi ${app.candidate_name || 'Candidate'},
 
-Congratulations on clearing Round 1! Your Round 2 Interview for ${app.jobs?.title || 'the open role'} on C-Hiring is scheduled.
+Congratulations on clearing Round 1! Your Round 2 Interview for ${app.jobs?.title || 'the open role'} on Slash Hire is scheduled.
 
 Date & Time: ${dateStr}
 ${interview.meeting_link ? `Meeting Link: ${interview.meeting_link}\n` : ''}C-Agent Pairing Code: ${interview.agent_session_code}
@@ -96,7 +96,7 @@ Before joining, please download and launch C-Agent:
 ${origin}/download-agent
 
 Best regards,
-C-Hiring Recruitment Team`;
+Slash Hire Recruitment Team`;
 }
 
 function getWhatsAppUrl(phone: string | null, message: string) {
@@ -106,7 +106,7 @@ function getWhatsAppUrl(phone: string | null, message: string) {
 }
 
 function getMailtoUrl(email: string | null, jobTitle: string, message: string) {
-  const subject = `Interview Invitation: ${jobTitle} | C-Hiring`;
+  const subject = `Interview Invitation: ${jobTitle} | Slash Hire`;
   return `mailto:${email || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 }
 
@@ -250,7 +250,7 @@ export default function AtsPipelinePage() {
           <span className="text-slate-300">|</span>
           <h1 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <Users className="w-5 h-5 text-blue-600" />
-            C-Hiring ATS Pipeline
+            Slash Hire ATS Pipeline
           </h1>
         </div>
 

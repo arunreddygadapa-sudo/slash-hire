@@ -3,7 +3,7 @@ import Navbar from '@/components/Navbar';
 import { Download, ShieldCheck, CheckCircle2, ArrowLeft, Monitor } from 'lucide-react';
 
 const DOWNLOAD_URL =
-  'https://github.com/arunreddygadapa-sudo/c-hiring/releases/download/v1.0.0/C-Agent-1.0.0-win.zip';
+  'https://github.com/arunreddygadapa-sudo/Slash Hire/releases/download/v1.0.0/C-Agent-1.0.0-win.zip';
 
 export default function DownloadAgentPage() {
   return (
@@ -32,7 +32,7 @@ export default function DownloadAgentPage() {
           </div>
 
           <p className="text-sm text-slate-600 leading-relaxed">
-            Before joining your scheduled technical interview on C-Hiring, download and launch{' '}
+            Before joining your scheduled technical interview on Slash Hire, download and launch{' '}
             <strong>C-Agent</strong>. Enter the unique <code>CHIRE-XXXX</code> pairing code
             provided by your recruiter to verify your session.
           </p>

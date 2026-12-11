@@ -73,7 +73,7 @@ export default function LoginPage() {
       <div className="max-w-md w-full bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
         <div className="text-center mb-6">
           <Link href="/" className="text-2xl font-bold text-blue-600 tracking-tight">
-            C-Hiring
+            Slash Hire
           </Link>
           <p className="text-sm text-slate-500 mt-1">
             {isSignUp ? 'Create your account' : 'Sign in to your account'}

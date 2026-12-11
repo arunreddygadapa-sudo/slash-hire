@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     <date><![CDATA[${new Date(job.created_at).toUTCString()}]]></date>
     <referencenumber><![CDATA[${job.id}]]></referencenumber>
     <url><![CDATA[${origin}/jobs/${job.id}]]></url>
-    <company><![CDATA[C-Hiring Employer]]></company>
+    <company><![CDATA[Slash Hire Employer]]></company>
     <city><![CDATA[${job.location || 'Remote'}]]></city>
     <salary><![CDATA[${job.salary_range || 'Competitive'}]]></salary>
     <description><![CDATA[${job.description}${skillsText}]]></description>
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <source>
-  <publisher>C-Hiring</publisher>
+  <publisher>Slash Hire</publisher>
   <publisherurl>${escapeXml(origin)}</publisherurl>
   <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>${jobItems}
 </source>`;
