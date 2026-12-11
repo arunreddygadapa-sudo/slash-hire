@@ -4,14 +4,22 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { PlusCircle, LogIn, LogOut, Download, Shield } from 'lucide-react';
+import { PlusCircle, LogIn, LogOut, Download, Shield, Sun, Moon } from 'lucide-react';
 
 export default function Navbar() {
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
+    // Load saved theme
+    const savedTheme = localStorage.getItem('slash-hire-theme');
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+      setDarkMode(true);
+    }
+
     async function loadUser() {
       const {
         data: { user },
@@ -30,6 +38,18 @@ export default function Navbar() {
 
     loadUser();
   }, []);
+
+  const toggleTheme = () => {
+    const nextDark = !darkMode;
+    setDarkMode(nextDark);
+    if (nextDark) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('slash-hire-theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('slash-hire-theme', 'light');
+    }
+  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -53,6 +73,19 @@ export default function Navbar() {
         </Link>
 
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={darkMode ? 'Switch to Light Glass' : 'Switch to Dark Glass'}
+            className="p-2 rounded-full border border-slate-200/70 bg-white/60 dark:bg-slate-800/70 hover:bg-white transition text-slate-700"
+          >
+            {darkMode ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-teal-800" />
+            )}
+          </button>
+
           <Link
             href="/download-agent"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800 bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200/80 backdrop-blur-md px-3.5 py-2 rounded-full transition"

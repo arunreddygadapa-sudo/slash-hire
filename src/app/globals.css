@@ -65,3 +65,44 @@ body {
     0 10px 24px rgba(15, 118, 110, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
+
+/* Dark Mode Liquid Glass */
+html.dark body {
+  background-color: #060b13;
+  background-image:
+    radial-gradient(at 15% 15%, rgba(13, 148, 136, 0.24) 0px, transparent 50%),
+    radial-gradient(at 85% 20%, rgba(217, 119, 6, 0.2) 0px, transparent 50%),
+    radial-gradient(at 50% 85%, rgba(15, 118, 110, 0.16) 0px, transparent 55%);
+  color: #f1f5f9;
+}
+
+html.dark .glass-card {
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 10px 36px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html.dark .glass-nav {
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Auto-adapt text & inputs across all pages in Dark Mode */
+html.dark .text-slate-900 { color: #f8fafc !important; }
+html.dark .text-slate-800 { color: #e2e8f0 !important; }
+html.dark .text-slate-700 { color: #cbd5e1 !important; }
+html.dark .text-slate-600 { color: #94a3b8 !important; }
+html.dark .text-teal-800 { color: #2dd4bf !important; }
+html.dark .text-teal-700 { color: #5eead4 !important; }
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
