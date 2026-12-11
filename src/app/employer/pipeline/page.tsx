@@ -21,6 +21,7 @@ import {
   PlayCircle,
   CheckCircle2,
   XCircle,
+  MessageCircle,
 } from 'lucide-react';
 
 interface Job {
@@ -74,6 +75,39 @@ const STAGES: { key: 'applied' | 'screened' | 'interview' | 'offered' | 'rejecte
 function generateAgentCode() {
   const randomNum = Math.floor(1000 + Math.random() * 9000);
   return `CHIRE-${randomNum}`;
+}
+
+function buildInviteMessage(app: Application, interview: Interview) {
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://c-hiring.vercel.app';
+  const dateStr = new Date(interview.scheduled_at).toLocaleString([], {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+
+  return `Hi ${app.candidate_name || 'Candidate'},
+
+Congratulations on clearing Round 1! Your Round 2 Interview for ${app.jobs?.title || 'the open role'} on C-Hiring is scheduled.
+
+Date & Time: ${dateStr}
+${interview.meeting_link ? `Meeting Link: ${interview.meeting_link}\n` : ''}C-Agent Pairing Code: ${interview.agent_session_code}
+
+Before joining, please download and launch C-Agent:
+${origin}/download-agent
+
+Best regards,
+C-Hiring Recruitment Team`;
+}
+
+function getWhatsAppUrl(phone: string | null, message: string) {
+  const digits = (phone || '').replace(/\D/g, '');
+  const formattedPhone = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;
+}
+
+function getMailtoUrl(email: string | null, jobTitle: string, message: string) {
+  const subject = `Interview Invitation: ${jobTitle} | C-Hiring`;
+  return `mailto:${email || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 }
 
 export default function AtsPipelinePage() {
@@ -442,6 +476,33 @@ export default function AtsPipelinePage() {
                                   <ShieldCheck className="w-3.5 h-3.5" />
                                   Open Live Integrity Monitor
                                 </Link>
+
+                                {/* 1-Click WhatsApp & Email Invites */}
+                                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                                  <a
+                                    href={getWhatsAppUrl(
+                                      app.candidate_phone,
+                                      buildInviteMessage(app, latestInterview)
+                                    )}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center gap-1 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold rounded transition"
+                                  >
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                    WhatsApp
+                                  </a>
+                                  <a
+                                    href={getMailtoUrl(
+                                      app.candidate_email,
+                                      app.jobs?.title || 'Interview',
+                                      buildInviteMessage(app, latestInterview)
+                                    )}
+                                    className="inline-flex items-center justify-center gap-1 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold rounded transition"
+                                  >
+                                    <Mail className="w-3.5 h-3.5" />
+                                    Email
+                                  </a>
+                                </div>
                               </div>
                             )}
 
