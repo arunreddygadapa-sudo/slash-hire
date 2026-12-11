@@ -110,7 +110,21 @@ function VideoAIScreeningContent() {
 
       if (jData) {
         setJob(jData);
-        setQuestions(buildQuestions(jData));
+        try {
+          const qRes = await fetch('/api/screening/questions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ screeningId: sData.id }),
+          });
+          const qData = await qRes.json();
+          if (qRes.ok && Array.isArray(qData.questions) && qData.questions.length > 0) {
+            setQuestions(qData.questions);
+          } else {
+            setQuestions(buildQuestions(jData));
+          }
+        } catch {
+          setQuestions(buildQuestions(jData));
+        }
       }
 
       setLoading(false);
@@ -316,10 +330,10 @@ function VideoAIScreeningContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="min-h-screen bg-slate-950 flex flex-col">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center text-slate-500">
-          Preparing your Video AI Screening room...
+        <div className="flex-1 flex items-center justify-center text-slate-400">
+          Analyzing your resume & JD to prepare tailored AI questions...
         </div>
       </div>
     );
@@ -457,9 +471,9 @@ function VideoAIScreeningContent() {
                 <div className="space-y-4">
                   <p className="text-sm text-slate-300 leading-relaxed">
                     Welcome to your automated <strong>Round 1 Video AI Screening</strong>.
-                    Our AI will ask you <strong>4 technical questions</strong> out loud.
-                    Speak clearly into your microphone—your video and spoken responses will
-                    be evaluated immediately.
+                    Our AI has reviewed your resume and the job description to prepare{' '}
+                    <strong>4 tailored technical questions</strong>. Speak clearly into your
+                    microphone—your video and spoken responses will be evaluated immediately.
                   </p>
                   <button
                     onClick={handleStartInterview}
