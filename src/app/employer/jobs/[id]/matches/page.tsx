@@ -160,7 +160,7 @@ function JobMatchesContent() {
             <Users className="w-10 h-10 text-slate-300 mx-auto" />
             <p className="text-slate-700 font-medium">No matching candidates in the database yet.</p>
             <p className="text-sm text-slate-500">
-              As candidates apply to any job on C-Hiring, they will automatically appear here.
+              As candidates apply to any job on Slash Hire, they will automatically appear here.
             </p>
           </div>
         ) : (

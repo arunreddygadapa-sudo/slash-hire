@@ -462,7 +462,7 @@ function VideoAIScreeningContent() {
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
-                  <h1 className="text-lg font-bold">C-Hiring Video AI Interviewer</h1>
+                  <h1 className="text-lg font-bold">Slash Hire Video AI Interviewer</h1>
                   <p className="text-xs text-slate-400">Role: {job.title}</p>
                 </div>
               </div>
