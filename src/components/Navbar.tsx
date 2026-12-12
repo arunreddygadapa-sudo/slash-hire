@@ -127,6 +127,15 @@ export default function Navbar() {
             </>
           )}
 
+          {loggedIn && (
+            <Link
+              href="/dashboard"
+              className="text-sm font-medium text-slate-700 hover:text-teal-700 px-3 py-2 rounded-full hover:bg-white/60 transition"
+            >
+              My Applications
+            </Link>
+          )}
+
           {loggedIn ? (
             <button
               onClick={handleLogout}
