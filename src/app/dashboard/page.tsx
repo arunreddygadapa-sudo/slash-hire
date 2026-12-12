@@ -17,14 +17,18 @@ import {
   Home,
   Sparkles,
   BookOpen,
+  Loader2,
+  ChevronDown,
+  ChevronUp,
+  AlertCircle,
 } from 'lucide-react';
 
 interface JobItem {
   id: string;
   title: string;
   location?: string | null;
-  salary?: string | null;
-  experience?: string | null;
+  required_skills?: string[] | null;
+  description?: string | null;
   created_at: string;
 }
 
@@ -45,6 +49,14 @@ interface ApplicationItem {
   } | null;
 }
 
+interface JobMatchXRay {
+  jobId: string;
+  matchScore: number;
+  matchedSkills: string[];
+  missingSkills: string[];
+  tip: string;
+}
+
 const STATUS_STYLES: Record<string, { label: string; badge: string }> = {
   applied: { label: 'Applied', badge: 'bg-slate-100/90 text-slate-700 border-slate-200' },
   new: { label: 'Applied', badge: 'bg-slate-100/90 text-slate-700 border-slate-200' },
@@ -52,6 +64,7 @@ const STATUS_STYLES: Record<string, { label: string; badge: string }> = {
   screened: { label: 'AI Screened', badge: 'bg-teal-50/90 text-teal-800 border-teal-200' },
   shortlisted: { label: 'Shortlisted', badge: 'bg-teal-100/90 text-teal-900 border-teal-300' },
   interview: { label: 'Interview Stage', badge: 'bg-emerald-50/90 text-emerald-800 border-emerald-200' },
+  offered: { label: 'Offered', badge: 'bg-emerald-100/90 text-emerald-900 border-emerald-300' },
   hired: { label: 'Selected / Hired', badge: 'bg-emerald-100/90 text-emerald-900 border-emerald-300' },
   rejected: { label: 'Not Selected', badge: 'bg-rose-50/90 text-rose-700 border-rose-200' },
 };
@@ -68,6 +81,13 @@ function CandidateDashboardContent() {
   const [activeTab, setActiveTab] = useState<'recommended' | 'applies' | 'pending'>('recommended');
   const [jobs, setJobs] = useState<JobItem[]>([]);
   const [applications, setApplications] = useState<ApplicationItem[]>([]);
+
+  // Live AI Match & Skill-Gap X-Ray State
+  const [skillsInput, setSkillsInput] = useState('');
+  const [matchingJobs, setMatchingJobs] = useState(false);
+  const [matchError, setMatchError] = useState('');
+  const [jobMatches, setJobMatches] = useState<Record<string, JobMatchXRay>>({});
+  const [expandedXrayId, setExpandedXrayId] = useState<string | null>(null);
 
   useEffect(() => {
     setSearchTerm(initialQuery);
@@ -90,15 +110,28 @@ function CandidateDashboardContent() {
       setUserEmail(email);
       setUserName(user.user_metadata?.full_name || email.split('@')[0] || 'Candidate');
 
-      // Load open jobs
-      const { data: jobsData } = await supabase
-        .from('jobs')
-        .select('id, title, location, created_at')
-        .order('created_at', { ascending: false });
+      // Load open jobs, candidate profile skills, and applications
+      const [jobsRes, profileRes] = await Promise.all([
+        supabase
+          .from('jobs')
+          .select('id, title, location, required_skills, description, created_at')
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('candidate_profiles')
+          .select('skills')
+          .eq('email', email)
+          .maybeSingle(),
+      ]);
 
-      if (jobsData) setJobs(jobsData as JobItem[]);
+      if (jobsRes.data) setJobs(jobsRes.data as JobItem[]);
 
-      // Load candidate applications
+      if (profileRes.data?.skills && Array.isArray(profileRes.data.skills)) {
+        setSkillsInput(profileRes.data.skills.join(', '));
+      } else {
+        const saved = localStorage.getItem(`slash-hire-skills-${email}`);
+        if (saved) setSkillsInput(saved);
+      }
+
       let { data: appsData, error } = await supabase
         .from('applications')
         .select('*, jobs(id, title, location)')
@@ -121,6 +154,47 @@ function CandidateDashboardContent() {
     loadPortal();
   }, [router]);
 
+  const handleRunAiMatch = async () => {
+    const parsedSkills = skillsInput
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (parsedSkills.length === 0) {
+      setMatchError('Enter your skills first (e.g., React, Node.js, SQL).');
+      return;
+    }
+
+    setMatchError('');
+    setMatchingJobs(true);
+    if (userEmail) {
+      localStorage.setItem(`slash-hire-skills-${userEmail}`, parsedSkills.join(', '));
+    }
+
+    try {
+      const res = await fetch('/api/candidate/match-jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidateSkills: parsedSkills, jobs }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setMatchError(data.error || 'Could not calculate match scores.');
+      } else {
+        const map: Record<string, JobMatchXRay> = {};
+        for (const m of (data.matches || []) as JobMatchXRay[]) {
+          map[m.jobId] = m;
+        }
+        setJobMatches(map);
+      }
+    } catch {
+      setMatchError('Network error while calculating AI matches.');
+    } finally {
+      setMatchingJobs(false);
+    }
+  };
+
   const appliedJobIds = new Set(applications.map((a) => a.job_id));
   const pendingApps = applications.filter(
     (a) => !(a.video_url || a.screening_video_url || a.ai_score != null || a.screening_score != null)
@@ -128,13 +202,20 @@ function CandidateDashboardContent() {
   const screenedCount = applications.length - pendingApps.length;
 
   const q = searchTerm.trim().toLowerCase();
-  const filteredJobs = jobs.filter((job) => {
-    if (!q) return true;
-    return (
-      job.title.toLowerCase().includes(q) ||
-      (job.location || '').toLowerCase().includes(q)
-    );
-  });
+  const filteredJobs = jobs
+    .filter((job) => {
+      if (!q) return true;
+      return (
+        job.title.toLowerCase().includes(q) ||
+        (job.location || '').toLowerCase().includes(q) ||
+        (job.required_skills || []).some((s) => s.toLowerCase().includes(q))
+      );
+    })
+    .sort((a, b) => {
+      const scoreA = jobMatches[a.id]?.matchScore ?? -1;
+      const scoreB = jobMatches[b.id]?.matchScore ?? -1;
+      return scoreB - scoreA;
+    });
 
   const filteredApps = applications.filter((app) => {
     if (!q) return true;
@@ -146,10 +227,10 @@ function CandidateDashboardContent() {
 
   return (
     <div className="min-h-screen bg-transparent flex flex-col">
-      <Navbar />
+      <Navbar/>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT SIDEBAR: Profile Card & Navigation */}
+        {/* LEFT SIDEBAR: Profile Card, Skills & Navigation */}
         <aside className="lg:col-span-3 space-y-4">
           <div className="glass-card p-6 text-center space-y-4">
             <div className="relative w-20 h-20 mx-auto rounded-full border-4 border-teal-600/80 bg-teal-50/90 flex items-center justify-center text-2xl font-extrabold text-teal-800 uppercase">
@@ -179,6 +260,38 @@ function CandidateDashboardContent() {
               </div>
             </div>
 
+            {/* Live AI Match & Skill-Gap X-Ray Box */}
+            <div className="rounded-2xl bg-teal-50/70 dark:bg-slate-800/70 border border-teal-200/80 p-3.5 text-left space-y-2.5">
+              <p className="text-xs font-bold text-teal-900 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-600"/>
+                AI Skill-Gap X-Ray
+              </p>
+              <textarea
+                rows={2}
+                value={skillsInput}
+                onChange={(e) => setSkillsInput(e.target.value)}
+                placeholder="Your skills (e.g. React, Next.js, Python, SQL)"
+                className="w-full p-2 text-xs rounded-xl border border-teal-200 bg-white/90 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+              {matchError && <p className="text-[11px] text-rose-600">{matchError}</p>}
+              <button
+                type="button"
+                disabled={matchingJobs || jobs.length === 0}
+                onClick={handleRunAiMatch}
+                className="glass-btn-primary w-full inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold py-2 rounded-full disabled:opacity-50"
+              >
+                {matchingJobs ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin"/> Scoring Jobs...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5"/> Calculate AI Match %
+                  </>
+                )}
+              </button>
+            </div>
+
             {/* Quick Sidebar Links */}
             <nav className="pt-2 border-t border-slate-200/70 space-y-1 text-left">
               <button
@@ -189,7 +302,7 @@ function CandidateDashboardContent() {
                     : 'text-slate-700 hover:bg-white/60'
                 }`}
               >
-                <Home className="w-4 h-4" />
+                <Home className="w-4 h-4"/>
                 My Home
               </button>
               <button
@@ -200,14 +313,11 @@ function CandidateDashboardContent() {
                     : 'text-slate-700 hover:bg-white/60'
                 }`}
               >
-                <Briefcase className="w-4 h-4" />
+                <Briefcase className="w-4 h-4"/>
                 My Applications ({applications.length})
               </button>
-              <Link
-                href="/download-agent"
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-white/60 transition"
-              >
-                <Download className="w-4 h-4 text-amber-600" />
+              <Link className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-white/60 transition" href="/download-agent">
+                <Download className="w-4 h-4 text-amber-600"/>
                 Download C-Agent
               </Link>
             </nav>
@@ -218,7 +328,7 @@ function CandidateDashboardContent() {
         <section className="lg:col-span-6 space-y-5">
           {/* Mobile / Inline Search Bar */}
           <div className="glass-card p-3 flex items-center gap-2.5">
-            <Search className="w-4 h-4 text-teal-700 ml-2 shrink-0" />
+            <Search className="w-4 h-4 text-teal-700 ml-2 shrink-0"/>
             <input
               type="text"
               value={searchTerm}
@@ -234,12 +344,12 @@ function CandidateDashboardContent() {
               <h1 className="text-lg font-extrabold text-slate-900">
                 Recommended jobs for you
               </h1>
-              <Link href="/" className="text-xs font-semibold text-teal-700 hover:underline">
+              <Link className="text-xs font-semibold text-teal-700 hover:underline" href="/">
                 View all
               </Link>
             </div>
 
-            {/* Naukri-style Tabs */}
+            {/* Tabs */}
             <div className="flex items-center gap-5 border-b border-slate-200/80 text-sm">
               <button
                 onClick={() => setActiveTab('recommended')}
@@ -287,43 +397,112 @@ function CandidateDashboardContent() {
                 <div className="grid gap-3.5">
                   {filteredJobs.map((job) => {
                     const alreadyApplied = appliedJobIds.has(job.id);
+                    const xray = jobMatches[job.id];
+                    const isExpanded = expandedXrayId === job.id;
+
                     return (
                       <div
                         key={job.id}
-                        className="p-4 rounded-2xl bg-white/65 dark:bg-slate-800/60 border border-slate-200/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-teal-300 transition"
+                        className="p-4 rounded-2xl bg-white/65 dark:bg-slate-800/60 border border-slate-200/70 dark:border-white/10 space-y-3 hover:border-teal-300 transition"
                       >
-                        <div className="space-y-1.5">
-                          <h3 className="font-bold text-slate-900 capitalize">{job.title}</h3>
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                            {job.location && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-bold text-slate-900 capitalize">{job.title}</h3>
+                              {xray && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedXrayId(isExpanded ? null : job.id)
+                                  }
+                                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition ${
+                                    xray.matchScore >= 75
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : xray.matchScore >= 50
+                                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                                  }`}
+                                >
+                                  <Sparkles className="w-3 h-3"/>
+                                  {xray.matchScore}% Match
+                                  {isExpanded ? (
+                                    <ChevronUp className="w-3 h-3"/>
+                                  ) : (
+                                    <ChevronDown className="w-3 h-3"/>
+                                  )}
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                              {job.location && (
+                                <span className="inline-flex items-center gap-1">
+                                  <MapPin className="w-3.5 h-3.5 text-teal-600"/>
+                                  {job.location}
+                                </span>
+                              )}
                               <span className="inline-flex items-center gap-1">
-                                <MapPin className="w-3.5 h-3.5 text-teal-600" />
-                                {job.location}
+                                <Clock className="w-3.5 h-3.5 text-amber-600"/>
+                                {new Date(job.created_at).toLocaleDateString('en-IN', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                })}
                               </span>
-                            )}
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5 text-amber-600" />
-                              {new Date(job.created_at).toLocaleDateString('en-IN', {
-                                day: 'numeric',
-                                month: 'short',
-                              })}
-                            </span>
+                            </div>
                           </div>
+
+                          {alreadyApplied ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-full shrink-0">
+                              <CheckCircle2 className="w-3.5 h-3.5"/>
+                              Applied
+                            </span>
+                          ) : (
+                            <Link className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full shrink-0" href="{`/jobs/${job.id}`}">
+                              Apply Now
+                              <ArrowRight className="w-3.5 h-3.5"/>
+                            </Link>
+                          )}
                         </div>
 
-                        {alreadyApplied ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-full shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Applied
-                          </span>
-                        ) : (
-                          <Link
-                            href={`/jobs/${job.id}`}
-                            className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full shrink-0"
-                          >
-                            Apply Now
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
+                        {/* Expandable Skill-Gap X-Ray Panel */}
+                        {xray && isExpanded && (
+                          <div className="pt-3 border-t border-slate-200/70 space-y-2.5 text-xs">
+                            {xray.matchedSkills?.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-semibold text-emerald-800">Strong Match:</span>
+                                {xray.matchedSkills.map((s) => (
+                                  <span
+                                    key={s}
+                                    className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                  >
+                                    {s}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {xray.missingSkills?.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-semibold text-amber-800 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5"/> Skill Gaps:
+                                </span>
+                                {xray.missingSkills.map((s) => (
+                                  <span
+                                    key={s}
+                                    className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200"
+                                  >
+                                    {s}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {xray.tip && (
+                              <p className="text-slate-700 bg-teal-50/70 border border-teal-200/70 rounded-xl p-2.5">
+                                <strong>AI Screening Tip:</strong> {xray.tip}
+                              </p>
+                            )}
+                          </div>
                         )}
                       </div>
                     );
@@ -340,7 +519,7 @@ function CandidateDashboardContent() {
                   </p>
                 ) : (
                   (activeTab === 'pending' ? pendingApps : filteredApps).map((app) => {
-                    const rawStatus = (app.status || app.stage || 'applied').toLowerCase();
+                    const rawStatus = (app.stage || app.status || 'applied').toLowerCase();
                     const statusInfo = STATUS_STYLES[rawStatus] || {
                       label: rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1),
                       badge: 'bg-slate-100/90 text-slate-700 border-slate-200',
@@ -379,16 +558,13 @@ function CandidateDashboardContent() {
                         </div>
 
                         {!done ? (
-                          <Link
-                            href={`/screening/${app.id}`}
-                            className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full shrink-0"
-                          >
-                            <Video className="w-3.5 h-3.5" />
+                          <Link className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full shrink-0" href="{`/screening/${app.id}`}">
+                            <Video className="w-3.5 h-3.5"/>
                             Start AI Screening
                           </Link>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5"/>
                             Screened
                           </span>
                         )}
@@ -405,25 +581,22 @@ function CandidateDashboardContent() {
         <aside className="lg:col-span-3 space-y-4">
           <div className="glass-card p-5 space-y-3">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-50/90 border border-amber-200 px-2.5 py-1 rounded-full">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5"/>
               Desktop Companion
             </div>
             <h3 className="font-bold text-slate-900">Install C-Agent</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Required for verified AI video screenings and smoother camera &amp; mic performance during interviews.
             </p>
-            <Link
-              href="/download-agent"
-              className="glass-btn-primary w-full inline-flex items-center justify-center gap-2 text-white text-xs font-semibold px-4 py-2.5 rounded-full"
-            >
-              <Download className="w-4 h-4" />
+            <Link className="glass-btn-primary w-full inline-flex items-center justify-center gap-2 text-white text-xs font-semibold px-4 py-2.5 rounded-full" href="/download-agent">
+              <Download className="w-4 h-4"/>
               Download C-Agent
             </Link>
           </div>
 
           <div className="glass-card p-5 space-y-3">
             <div className="flex items-center gap-2 text-teal-800 font-bold text-sm">
-              <BookOpen className="w-4 h-4" />
+              <BookOpen className="w-4 h-4"/>
               AI Screening Tips
             </div>
             <ul className="space-y-2 text-xs text-slate-600 leading-relaxed">
@@ -447,7 +620,7 @@ export default function CandidateDashboardPage() {
         </div>
       }
     >
-      <CandidateDashboardContent />
+      <CandidateDashboardContent/>
     </Suspense>
   );
 }
