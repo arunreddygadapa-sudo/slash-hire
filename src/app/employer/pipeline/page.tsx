@@ -168,6 +168,30 @@ export default function AtsPipelinePage() {
       setApplications((prev) =>
         prev.map((app) => (app.id === appId ? { ...app, stage: newStage } : app))
       );
+
+      // Automated Resend Email Notification
+      const targetApp = applications.find((a) => a.id === appId);
+      if (targetApp?.candidate_email) {
+        const emailType =
+          newStage === 'screened' || newStage === 'shortlisted'
+            ? 'shortlisted'
+            : newStage === 'rejected'
+            ? 'rejected'
+            : null;
+
+        if (emailType) {
+          fetch('/api/emails/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: targetApp.candidate_email,
+              type: emailType,
+              candidateName: targetApp.candidate_name || 'Candidate',
+              jobTitle: targetApp.jobs?.title || 'Open Role',
+            }),
+          }).catch(() => {});
+        }
+      }
     }
 
     setUpdatingId(null);
@@ -215,6 +239,26 @@ export default function AtsPipelinePage() {
             : app
         )
       );
+
+      // Automated Resend Interview Invite Email
+      if (schedulingApp.candidate_email) {
+        fetch('/api/emails/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: schedulingApp.candidate_email,
+            type: 'interview_invite',
+            candidateName: schedulingApp.candidate_name || 'Candidate',
+            jobTitle: schedulingApp.jobs?.title || 'Open Role',
+            interviewDate: new Date(scheduledAt).toLocaleString([], {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }),
+            meetingLink: meetingLink.trim() || undefined,
+            agentCode,
+          }),
+        }).catch(() => {});
+      }
 
       setSchedulingApp(null);
       setScheduledAt('');
