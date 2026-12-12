@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -23,21 +23,23 @@ interface DossierApp {
   full_name?: string | null;
   candidate_email?: string | null;
   email?: string | null;
+  stage?: string | null;
   status?: string | null;
-  ai_score?: number | null;
-  screening_score?: number | null;
-  ai_summary?: string | null;
-  video_url?: string | null;
-  screening_video_url?: string | null;
+  ats_match_score?: number | null;
   resume_url?: string | null;
   created_at: string;
   jobs?: {
     title?: string | null;
     location?: string | null;
   } | null;
+  ai_screenings?: {
+    ai_score?: number | null;
+    ai_feedback?: string | null;
+    video_url?: string | null;
+  }[];
 }
 
-export default function ClientDossierPage() {
+function ClientDossierContent() {
   const params = useParams();
   const id = params?.id as string;
 
@@ -53,13 +55,13 @@ export default function ClientDossierPage() {
 
       const { data } = await supabase
         .from('applications')
-        .select('*, jobs(title, location)')
+        .select('*, jobs(title, location), ai_screenings(*)')
         .eq('id', id)
         .single();
 
       if (data) {
         setApp(data as DossierApp);
-        setDecisionStatus(data.status || null);
+        setDecisionStatus(data.stage || data.status || null);
       }
       setLoading(false);
     }
@@ -109,10 +111,16 @@ export default function ClientDossierPage() {
     );
   }
 
+  const latestScreening =
+    app.ai_screenings && app.ai_screenings.length > 0
+      ? app.ai_screenings[app.ai_screenings.length - 1]
+      : null;
+
   const name = app.candidate_name || app.full_name || 'Verified Candidate';
   const email = app.candidate_email || app.email || '';
-  const score = app.ai_score ?? app.screening_score ?? null;
-  const videoUrl = app.video_url || app.screening_video_url || null;
+  const score = latestScreening?.ai_score ?? app.ats_match_score ?? null;
+  const videoUrl = latestScreening?.video_url || null;
+  const aiSummary = latestScreening?.ai_feedback || null;
 
   return (
     <div className="min-h-screen bg-transparent py-10 px-4">
@@ -193,13 +201,13 @@ export default function ClientDossierPage() {
               </div>
             )}
 
-            {app.ai_summary && (
+            {aiSummary && (
               <div className="rounded-2xl bg-teal-50/70 dark:bg-slate-800/70 border border-teal-200/70 p-4 space-y-1">
                 <p className="text-xs font-bold text-teal-800 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                   AI Evaluation Summary
                 </p>
-                <p className="text-sm text-slate-700 leading-relaxed">{app.ai_summary}</p>
+                <p className="text-sm text-slate-700 leading-relaxed">{aiSummary}</p>
               </div>
             )}
           </div>
@@ -281,5 +289,19 @@ export default function ClientDossierPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+export default function ClientDossierPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center text-slate-500 text-sm">
+          Loading Verified Candidate Dossier...
+        </div>
+      }
+    >
+      <ClientDossierContent />
+    </Suspense>
   );
 }
