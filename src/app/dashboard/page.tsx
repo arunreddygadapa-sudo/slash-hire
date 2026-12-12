@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ChevronUp,
   AlertCircle,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface JobItem {
@@ -77,6 +78,7 @@ function CandidateDashboardContent() {
   const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState('Candidate');
   const [userEmail, setUserEmail] = useState('');
+  const [profileId, setProfileId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [activeTab, setActiveTab] = useState<'recommended' | 'applies' | 'pending'>('recommended');
   const [jobs, setJobs] = useState<JobItem[]>([]);
@@ -118,12 +120,16 @@ function CandidateDashboardContent() {
           .order('created_at', { ascending: false }),
         supabase
           .from('candidate_profiles')
-          .select('skills')
+          .select('id, skills')
           .eq('email', email)
           .maybeSingle(),
       ]);
 
       if (jobsRes.data) setJobs(jobsRes.data as JobItem[]);
+
+      if (profileRes.data?.id) {
+        setProfileId(profileRes.data.id);
+      }
 
       if (profileRes.data?.skills && Array.isArray(profileRes.data.skills)) {
         setSkillsInput(profileRes.data.skills.join(', '));
@@ -227,7 +233,7 @@ function CandidateDashboardContent() {
 
   return (
     <div className="min-h-screen bg-transparent flex flex-col">
-      <Navbar/>
+      <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT SIDEBAR: Profile Card, Skills & Navigation */}
@@ -263,7 +269,7 @@ function CandidateDashboardContent() {
             {/* Live AI Match & Skill-Gap X-Ray Box */}
             <div className="rounded-2xl bg-teal-50/70 dark:bg-slate-800/70 border border-teal-200/80 p-3.5 text-left space-y-2.5">
               <p className="text-xs font-bold text-teal-900 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600"/>
+                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                 AI Skill-Gap X-Ray
               </p>
               <textarea
@@ -282,11 +288,11 @@ function CandidateDashboardContent() {
               >
                 {matchingJobs ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin"/> Scoring Jobs...
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Scoring Jobs...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5"/> Calculate AI Match %
+                    <Sparkles className="w-3.5 h-3.5" /> Calculate AI Match %
                   </>
                 )}
               </button>
@@ -302,7 +308,7 @@ function CandidateDashboardContent() {
                     : 'text-slate-700 hover:bg-white/60'
                 }`}
               >
-                <Home className="w-4 h-4"/>
+                <Home className="w-4 h-4" />
                 My Home
               </button>
               <button
@@ -313,11 +319,23 @@ function CandidateDashboardContent() {
                     : 'text-slate-700 hover:bg-white/60'
                 }`}
               >
-                <Briefcase className="w-4 h-4"/>
+                <Briefcase className="w-4 h-4" />
                 My Applications ({applications.length})
               </button>
-              <Link className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-white/60 transition" href="/download-agent">
-                <Download className="w-4 h-4 text-amber-600"/>
+              {profileId && (
+                <Link
+                  href={`/u/${profileId}`}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-emerald-800 hover:bg-emerald-50/70 transition"
+                >
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  My Skill Passport
+                </Link>
+              )}
+              <Link
+                href="/download-agent"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-white/60 transition"
+              >
+                <Download className="w-4 h-4 text-amber-600" />
                 Download C-Agent
               </Link>
             </nav>
@@ -328,7 +346,7 @@ function CandidateDashboardContent() {
         <section className="lg:col-span-6 space-y-5">
           {/* Mobile / Inline Search Bar */}
           <div className="glass-card p-3 flex items-center gap-2.5">
-            <Search className="w-4 h-4 text-teal-700 ml-2 shrink-0"/>
+            <Search className="w-4 h-4 text-teal-700 ml-2 shrink-0" />
             <input
               type="text"
               value={searchTerm}
@@ -344,7 +362,7 @@ function CandidateDashboardContent() {
               <h1 className="text-lg font-extrabold text-slate-900">
                 Recommended jobs for you
               </h1>
-              <Link className="text-xs font-semibold text-teal-700 hover:underline" href="/">
+              <Link href="/" className="text-xs font-semibold text-teal-700 hover:underline">
                 View all
               </Link>
             </div>
@@ -423,12 +441,12 @@ function CandidateDashboardContent() {
                                       : 'bg-rose-50 text-rose-700 border-rose-200'
                                   }`}
                                 >
-                                  <Sparkles className="w-3 h-3"/>
+                                  <Sparkles className="w-3 h-3" />
                                   {xray.matchScore}% Match
                                   {isExpanded ? (
-                                    <ChevronUp className="w-3 h-3"/>
+                                    <ChevronUp className="w-3 h-3" />
                                   ) : (
-                                    <ChevronDown className="w-3 h-3"/>
+                                    <ChevronDown className="w-3 h-3" />
                                   )}
                                 </button>
                               )}
@@ -437,12 +455,12 @@ function CandidateDashboardContent() {
                             <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                               {job.location && (
                                 <span className="inline-flex items-center gap-1">
-                                  <MapPin className="w-3.5 h-3.5 text-teal-600"/>
+                                  <MapPin className="w-3.5 h-3.5 text-teal-600" />
                                   {job.location}
                                 </span>
                               )}
                               <span className="inline-flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5 text-amber-600"/>
+                                <Clock className="w-3.5 h-3.5 text-amber-600" />
                                 {new Date(job.created_at).toLocaleDateString('en-IN', {
                                   day: 'numeric',
                                   month: 'short',
@@ -453,13 +471,16 @@ function CandidateDashboardContent() {
 
                           {alreadyApplied ? (
                             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-full shrink-0">
-                              <CheckCircle2 className="w-3.5 h-3.5"/>
+                              <CheckCircle2 className="w-3.5 h-3.5" />
                               Applied
                             </span>
                           ) : (
-                            <Link className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full shrink-0" href="{`/jobs/${job.id}`}">
+                            <Link
+                              href={`/jobs/${job.id}`}
+                              className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full shrink-0"
+                            >
                               Apply Now
-                              <ArrowRight className="w-3.5 h-3.5"/>
+                              <ArrowRight className="w-3.5 h-3.5" />
                             </Link>
                           )}
                         </div>
@@ -484,7 +505,7 @@ function CandidateDashboardContent() {
                             {xray.missingSkills?.length > 0 && (
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="font-semibold text-amber-800 flex items-center gap-1">
-                                  <AlertCircle className="w-3.5 h-3.5"/> Skill Gaps:
+                                  <AlertCircle className="w-3.5 h-3.5" /> Skill Gaps:
                                 </span>
                                 {xray.missingSkills.map((s) => (
                                   <span
@@ -558,13 +579,16 @@ function CandidateDashboardContent() {
                         </div>
 
                         {!done ? (
-                          <Link className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full shrink-0" href="{`/screening/${app.id}`}">
-                            <Video className="w-3.5 h-3.5"/>
+                          <Link
+                            href={`/screening/${app.id}`}
+                            className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full shrink-0"
+                          >
+                            <Video className="w-3.5 h-3.5" />
                             Start AI Screening
                           </Link>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5"/>
+                            <CheckCircle2 className="w-3.5 h-3.5" />
                             Screened
                           </span>
                         )}
@@ -581,22 +605,25 @@ function CandidateDashboardContent() {
         <aside className="lg:col-span-3 space-y-4">
           <div className="glass-card p-5 space-y-3">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-50/90 border border-amber-200 px-2.5 py-1 rounded-full">
-              <Sparkles className="w-3.5 h-3.5"/>
+              <Sparkles className="w-3.5 h-3.5" />
               Desktop Companion
             </div>
             <h3 className="font-bold text-slate-900">Install C-Agent</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Required for verified AI video screenings and smoother camera &amp; mic performance during interviews.
             </p>
-            <Link className="glass-btn-primary w-full inline-flex items-center justify-center gap-2 text-white text-xs font-semibold px-4 py-2.5 rounded-full" href="/download-agent">
-              <Download className="w-4 h-4"/>
+            <Link
+              href="/download-agent"
+              className="glass-btn-primary w-full inline-flex items-center justify-center gap-2 text-white text-xs font-semibold px-4 py-2.5 rounded-full"
+            >
+              <Download className="w-4 h-4" />
               Download C-Agent
             </Link>
           </div>
 
           <div className="glass-card p-5 space-y-3">
             <div className="flex items-center gap-2 text-teal-800 font-bold text-sm">
-              <BookOpen className="w-4 h-4"/>
+              <BookOpen className="w-4 h-4" />
               AI Screening Tips
             </div>
             <ul className="space-y-2 text-xs text-slate-600 leading-relaxed">
@@ -620,7 +647,7 @@ export default function CandidateDashboardPage() {
         </div>
       }
     >
-      <CandidateDashboardContent/>
+      <CandidateDashboardContent />
     </Suspense>
   );
 }
