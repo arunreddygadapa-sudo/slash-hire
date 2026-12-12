@@ -14,6 +14,8 @@ import {
   Sparkles,
   Clock,
   Radio,
+  Activity,
+  FlaskConical,
 } from 'lucide-react';
 
 interface AgentAlert {
@@ -27,12 +29,22 @@ interface AgentAlert {
   created_at: string;
 }
 
+interface IntegrityFlag {
+  type: string;
+  detail: string;
+  severity: 'high' | 'medium';
+  timestamp: string;
+}
+
 interface InterviewDetails {
   id: string;
   scheduled_at: string;
   meeting_link: string | null;
   agent_session_code: string;
   status: string;
+  trust_score?: number | null;
+  integrity_flags?: IntegrityFlag[] | null;
+  last_heartbeat?: string | null;
   applications: {
     candidate_name: string | null;
     candidate_email: string | null;
@@ -54,7 +66,8 @@ function LiveInterviewContent() {
   const [interview, setInterview] = useState<InterviewDetails | null>(null);
   const [alerts, setAlerts] = useState<AgentAlert[]>([]);
   const [loading, setLoading] = useState(true);
-  const [latestToast, setLatestToast] = useState<AgentAlert | null>(null);
+  const [simulating, setSimulating] = useState(false);
+  const [latestToast, setLatestToast] = useState<{ title: string; detail: string } | null>(null);
 
   useEffect(() => {
     if (!interviewId) return;
@@ -80,9 +93,9 @@ function LiveInterviewContent() {
 
     loadData();
 
-    // Subscribe to real-time C-Agent alerts from Supabase
+    // Subscribe to real-time C-Agent alerts & telemetry updates
     const channel = supabase
-      .channel(`interview-alerts-${interviewId}`)
+      .channel(`interview-monitor-${interviewId}`)
       .on(
         'postgres_changes',
         {
@@ -94,12 +107,36 @@ function LiveInterviewContent() {
         (payload) => {
           const newAlert = payload.new as AgentAlert;
           setAlerts((prev) => [newAlert, ...prev]);
-          setLatestToast(newAlert);
+          setLatestToast({
+            title: 'AI Tool Detected!',
+            detail: `Candidate opened ${newAlert.detected_tool} via ${newAlert.detection_method}.`,
+          });
 
-          // Auto-hide toast after 6 seconds
           setTimeout(() => {
-            setLatestToast((current) => (current?.id === newAlert.id ? null : current));
+            setLatestToast(null);
           }, 6000);
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'interviews',
+          filter: `id=eq.${interviewId}`,
+        },
+        (payload) => {
+          const updated = payload.new as Partial<InterviewDetails>;
+          setInterview((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  trust_score: updated.trust_score ?? prev.trust_score,
+                  integrity_flags: updated.integrity_flags ?? prev.integrity_flags,
+                  last_heartbeat: updated.last_heartbeat ?? prev.last_heartbeat,
+                }
+              : prev
+          );
         }
       )
       .subscribe();
@@ -108,6 +145,40 @@ function LiveInterviewContent() {
       supabase.removeChannel(channel);
     };
   }, [interviewId]);
+
+  const handleSimulateTelemetry = async () => {
+    if (!interview) return;
+    setSimulating(true);
+    try {
+      const res = await fetch('/api/agent/telemetry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          agentSessionCode: interview.agent_session_code,
+          suspiciousApps: ['ChatGPT Desktop'],
+          multipleDisplays: true,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        // Refresh interview record to show updated score & flags immediately
+        const { data: refreshed } = await supabase
+          .from('interviews')
+          .select('*, applications(*, jobs(title, required_skills))')
+          .eq('id', interviewId)
+          .single();
+        if (refreshed) setInterview(refreshed as unknown as InterviewDetails);
+
+        setLatestToast({
+          title: 'Telemetry Flag Logged',
+          detail: `Trust Score updated to ${data.trustScore}%.`,
+        });
+        setTimeout(() => setLatestToast(null), 5000);
+      }
+    } finally {
+      setSimulating(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -129,7 +200,19 @@ function LiveInterviewContent() {
   }
 
   const app = interview.applications;
-  const hasAlerts = alerts.length > 0;
+  const trustScore = typeof interview.trust_score === 'number' ? interview.trust_score : 100;
+  const telemetryFlags = Array.isArray(interview.integrity_flags)
+    ? [...interview.integrity_flags].reverse()
+    : [];
+  const totalFlags = alerts.length + telemetryFlags.length;
+  const hasAlerts = totalFlags > 0;
+
+  const scoreColor =
+    trustScore >= 80
+      ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+      : trustScore >= 50
+      ? 'text-amber-700 bg-amber-50 border-amber-200'
+      : 'text-rose-700 bg-rose-50 border-rose-200';
 
   return (
     <div className="min-h-screen bg-transparent flex flex-col">
@@ -139,11 +222,8 @@ function LiveInterviewContent() {
           <div className="flex items-start gap-3">
             <ShieldAlert className="w-6 h-6 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-sm">AI Tool Detected!</p>
-              <p className="text-xs text-red-100 mt-0.5">
-                Candidate opened <strong>{latestToast.detected_tool}</strong> via{' '}
-                {latestToast.detection_method}.
-              </p>
+              <p className="font-bold text-sm">{latestToast.title}</p>
+              <p className="text-xs text-red-100 mt-0.5">{latestToast.detail}</p>
             </div>
           </div>
         </div>
@@ -173,6 +253,17 @@ function LiveInterviewContent() {
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            disabled={simulating}
+            onClick={handleSimulateTelemetry}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition disabled:opacity-50"
+            title="Send a test telemetry signal to demo live Trust Score updates"
+          >
+            <FlaskConical className="w-3.5 h-3.5" />
+            {simulating ? 'Simulating...' : 'Simulate Flag'}
+          </button>
+
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             <Radio className="w-3.5 h-3.5 animate-pulse" />
             Listening to C-Agent
@@ -193,8 +284,47 @@ function LiveInterviewContent() {
 
       {/* Split-Screen Command Center */}
       <main className="flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Candidate Profile & ATS Summary */}
+        {/* Left Column: Trust Score Gauge & Candidate Info */}
         <div className="lg:col-span-1 space-y-6">
+          {/* Trust & Integrity Score Card */}
+          <div className="glass-card p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <Activity className="w-4 h-4 text-teal-700" />
+                Trust &amp; Integrity Score
+              </h2>
+              <span className={`text-xs font-extrabold px-2.5 py-1 rounded-full border ${scoreColor}`}>
+                {trustScore >= 80 ? 'Verified' : trustScore >= 50 ? 'Caution' : 'High Risk'}
+              </span>
+            </div>
+
+            <div className="flex items-baseline gap-2">
+              <span className="text-4xl font-extrabold text-slate-900">{trustScore}%</span>
+              <span className="text-xs text-slate-500">/ 100%</span>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-all duration-500 ${
+                  trustScore >= 80
+                    ? 'bg-emerald-600'
+                    : trustScore >= 50
+                    ? 'bg-amber-500'
+                    : 'bg-rose-600'
+                }`}
+                style={{ width: `${trustScore}%` }}
+              />
+            </div>
+
+            <p className="text-[11px] text-slate-500">
+              {interview.last_heartbeat
+                ? `Last C-Agent heartbeat: ${new Date(interview.last_heartbeat).toLocaleTimeString()}`
+                : 'Awaiting first C-Agent telemetry heartbeat...'}
+            </p>
+          </div>
+
+          {/* Candidate Info Card */}
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
@@ -264,7 +394,7 @@ function LiveInterviewContent() {
                   }`}
                 >
                   {hasAlerts
-                    ? `Integrity Warning — ${alerts.length} AI Alert${alerts.length > 1 ? 's' : ''} Detected`
+                    ? `Integrity Warning — ${totalFlags} Signal${totalFlags > 1 ? 's' : ''} Detected`
                     : 'Integrity Status: Clean'}
                 </h2>
                 <p
@@ -273,46 +403,79 @@ function LiveInterviewContent() {
                   }`}
                 >
                   {hasAlerts
-                    ? 'C-Agent detected unauthorized AI tools running on the candidate’s system.'
-                    : 'No AI tools or unauthorized overlays detected during this session.'}
+                    ? 'C-Agent detected unauthorized AI tools or environment anomalies.'
+                    : 'No AI tools, virtual cameras, or unauthorized overlays detected.'}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="p-6 flex-1 space-y-3 overflow-y-auto max-h-[65vh]">
-            {alerts.length === 0 ? (
+            {totalFlags === 0 ? (
               <div className="text-center py-16 text-slate-400 text-sm">
                 Waiting for live telemetry from C-Agent ({interview.agent_session_code})...
               </div>
             ) : (
-              alerts.map((alert) => (
-                <div
-                  key={alert.id}
-                  className="p-4 bg-red-50/70 border border-red-200 rounded-lg flex items-start justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-                        {alert.severity}
-                      </span>
-                      <span className="font-bold text-sm text-red-950">
-                        {alert.detected_tool}
-                      </span>
-                      <span className="text-xs text-red-700">({alert.detection_method})</span>
+              <>
+                {telemetryFlags.map((flag, idx) => (
+                  <div
+                    key={`flag-${idx}`}
+                    className={`p-4 rounded-lg border flex items-start justify-between gap-4 ${
+                      flag.severity === 'high'
+                        ? 'bg-red-50/70 border-red-200'
+                        : 'bg-amber-50/70 border-amber-200'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                            flag.severity === 'high' ? 'bg-red-600' : 'bg-amber-600'
+                          }`}
+                        >
+                          {flag.severity}
+                        </span>
+                        <span className="font-bold text-sm text-slate-900">
+                          {flag.type.replace('_', ' ')}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-700">{flag.detail}</p>
                     </div>
-                    {alert.window_title && (
-                      <p className="text-xs text-slate-600 font-mono">
-                        Window: &quot;{alert.window_title}&quot;
-                      </p>
-                    )}
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-500 shrink-0">
+                      <Clock className="w-3.5 h-3.5" />
+                      {new Date(flag.timestamp).toLocaleTimeString()}
+                    </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs text-slate-500 shrink-0">
-                    <Clock className="w-3.5 h-3.5" />
-                    {new Date(alert.created_at).toLocaleTimeString()}
-                  </span>
-                </div>
-              ))
+                ))}
+
+                {alerts.map((alert) => (
+                  <div
+                    key={alert.id}
+                    className="p-4 bg-red-50/70 border border-red-200 rounded-lg flex items-start justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                          {alert.severity}
+                        </span>
+                        <span className="font-bold text-sm text-red-950">
+                          {alert.detected_tool}
+                        </span>
+                        <span className="text-xs text-red-700">({alert.detection_method})</span>
+                      </div>
+                      {alert.window_title && (
+                        <p className="text-xs text-slate-600 font-mono">
+                          Window: &quot;{alert.window_title}&quot;
+                        </p>
+                      )}
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-500 shrink-0">
+                      <Clock className="w-3.5 h-3.5" />
+                      {new Date(alert.created_at).toLocaleTimeString()}
+                    </span>
+                  </div>
+                ))}
+              </>
             )}
           </div>
         </div>
