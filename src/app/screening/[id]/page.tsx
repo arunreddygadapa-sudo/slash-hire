@@ -60,6 +60,8 @@ function VideoAIScreeningContent() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<string[]>(['', '', '', '']);
   const [isListening, setIsListening] = useState(false);
+  const [generatingFollowUp, setGeneratingFollowUp] = useState(false);
+  const [followUpIdx, setFollowUpIdx] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [cameraError, setCameraError] = useState('');
 
@@ -119,11 +121,16 @@ function VideoAIScreeningContent() {
           const qData = await qRes.json();
           if (qRes.ok && Array.isArray(qData.questions) && qData.questions.length > 0) {
             setQuestions(qData.questions);
+            setAnswers(new Array(qData.questions.length).fill(''));
           } else {
-            setQuestions(buildQuestions(jData));
+            const fallbackQs = buildQuestions(jData);
+            setQuestions(fallbackQs);
+            setAnswers(new Array(fallbackQs.length).fill(''));
           }
         } catch {
-          setQuestions(buildQuestions(jData));
+          const fallbackQs = buildQuestions(jData);
+          setQuestions(fallbackQs);
+          setAnswers(new Array(fallbackQs.length).fill(''));
         }
       }
 
@@ -221,7 +228,6 @@ function VideoAIScreeningContent() {
         videoRef.current.srcObject = stream;
       }
 
-      // Start recording video
       chunksRef.current = [];
       const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
       recorder.ondataavailable = (e) => {
@@ -242,8 +248,52 @@ function VideoAIScreeningContent() {
     }
   };
 
-  const handleNextQuestion = () => {
+  const handleNextQuestion = async () => {
     stopSpeechRecognition();
+
+    const currentAnswer = (answers[currentIdx] || '').trim();
+
+    // Adaptive AI Follow-Up after Question 1 if the candidate gave a substantive answer
+    if (currentIdx === 0 && followUpIdx === null && currentAnswer.length >= 15) {
+      setGeneratingFollowUp(true);
+      try {
+        const res = await fetch('/api/screening/followup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jobTitle: job?.title,
+            question: questions[0],
+            answer: currentAnswer,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.followUp) {
+          const updatedQuestions = [
+            questions[0],
+            data.followUp,
+            ...questions.slice(1),
+          ];
+          const updatedAnswers = [
+            answers[0],
+            '',
+            ...answers.slice(1),
+          ];
+          setQuestions(updatedQuestions);
+          setAnswers(updatedAnswers);
+          setFollowUpIdx(1);
+          setCurrentIdx(1);
+          setGeneratingFollowUp(false);
+          speakQuestion(data.followUp);
+          startSpeechRecognition(1);
+          return;
+        }
+      } catch {
+        // Fall through to standard next question if API fails
+      } finally {
+        setGeneratingFollowUp(false);
+      }
+    }
+
     const nextIdx = currentIdx + 1;
     setCurrentIdx(nextIdx);
     if (questions[nextIdx]) {
@@ -274,7 +324,6 @@ function VideoAIScreeningContent() {
       recorder.stop();
     });
 
-    // Turn off webcam/mic
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
     }
@@ -333,7 +382,7 @@ function VideoAIScreeningContent() {
       <div className="min-h-screen bg-slate-950 flex flex-col">
         <Navbar />
         <div className="flex-1 flex items-center justify-center text-slate-400">
-          Analyzing your resume & JD to prepare tailored AI questions...
+          Analyzing your resume &amp; JD to prepare tailored AI questions...
         </div>
       </div>
     );
@@ -471,9 +520,9 @@ function VideoAIScreeningContent() {
                 <div className="space-y-4">
                   <p className="text-sm text-slate-300 leading-relaxed">
                     Welcome to your automated <strong>Round 1 Video AI Screening</strong>.
-                    Our AI has reviewed your resume and the job description to prepare{' '}
-                    <strong>4 tailored technical questions</strong>. Speak clearly into your
-                    microphone—your video and spoken responses will be evaluated immediately.
+                    Our AI has reviewed your resume and the job description to prepare tailored
+                    technical questions—including <strong>live adaptive follow-ups</strong> based
+                    on your spoken answers.
                   </p>
                   <button
                     onClick={handleStartInterview}
@@ -485,9 +534,17 @@ function VideoAIScreeningContent() {
               ) : (
                 <div className="space-y-5">
                   <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span>
-                      Question {currentIdx + 1} of {questions.length}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span>
+                        Question {currentIdx + 1} of {questions.length}
+                      </span>
+                      {followUpIdx === currentIdx && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-300 bg-teal-500/20 border border-teal-500/30 px-2 py-0.5 rounded-full">
+                          <Sparkles className="w-3 h-3" />
+                          Adaptive Follow-Up
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => speakQuestion(questions[currentIdx])}
@@ -547,10 +604,19 @@ function VideoAIScreeningContent() {
                   {currentIdx < questions.length - 1 ? (
                     <button
                       type="button"
+                      disabled={generatingFollowUp}
                       onClick={handleNextQuestion}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-500 text-white font-semibold py-3 rounded-xl transition"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-500 text-white font-semibold py-3 rounded-xl transition disabled:opacity-60"
                     >
-                      Next Question <ArrowRight className="w-4 h-4" />
+                      {generatingFollowUp ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" /> AI is analyzing your answer...
+                        </>
+                      ) : (
+                        <>
+                          Next Question <ArrowRight className="w-4 h-4" />
+                        </>
+                      )}
                     </button>
                   ) : (
                     <button
@@ -561,10 +627,10 @@ function VideoAIScreeningContent() {
                     >
                       {submitting ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" /> Uploading Video & Grading...
+                          <Loader2 className="w-4 h-4 animate-spin" /> Uploading Video &amp; Grading...
                         </>
                       ) : (
-                        <>Finish & Submit Video Interview</>
+                        <>Finish &amp; Submit Video Interview</>
                       )}
                     </button>
                   )}
