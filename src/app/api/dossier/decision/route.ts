@@ -19,14 +19,14 @@ export async function POST(req: Request) {
 
     const { error } = await supabase
       .from('applications')
-      .update({ status: decision })
+      .update({ stage: decision })
       .eq('id', applicationId);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, status: decision });
+    return NextResponse.json({ success: true, stage: decision });
   } catch {
     return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
