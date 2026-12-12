@@ -127,7 +127,7 @@ export default function Navbar() {
             </>
           )}
 
-          {loggedIn && (
+          {loggedIn && role !== 'recruiter' && role !== 'admin' && (
             <Link
               href="/dashboard"
               className="text-sm font-medium text-slate-700 hover:text-teal-700 px-3 py-2 rounded-full hover:bg-white/60 transition"
