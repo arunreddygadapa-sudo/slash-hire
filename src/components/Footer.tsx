@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ShieldCheck, Mail, MapPin, ArrowUpRight } from 'lucide-react';
 
 export default function Footer() {
-  const year = new Date().getFullYear();
+  const year = 2026;
 
   return (
     <footer className="mt-16 bg-slate-950 text-slate-300 border-t border-slate-800">
