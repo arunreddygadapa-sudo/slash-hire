@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import PwaRegistrar from "@/components/PwaRegistrar";
+import SplashScreen from "@/components/SplashScreen";
+import Footer from "@/components/Footer";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,9 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Slash Hire | AI-Verified Hiring & ATS",
+  title: "Slash Hire | AI-Verified Hiring & ATS by Cognisys",
   description:
-    "End-to-end ATS platform with real-time C-Agent interview integrity monitoring.",
+    "End-to-end ATS platform with real-time C-Agent interview integrity monitoring. A product of Cognisys Soft Services & IT Solutions LLP.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -36,7 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <PwaRegistrar />
-        {children}
+        <SplashScreen />
+        <div className="flex-1 flex flex-col">{children}</div>
+        <Footer />
       </body>
     </html>
   );
