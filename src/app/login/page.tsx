@@ -9,7 +9,7 @@ import { Lock, Mail, User, Briefcase, UserCheck } from 'lucide-react';
 export default function LoginPage() {
   const router = useRouter();
   const [isSignUp, setIsSignUp] = useState(false);
-  const [role, setRole] = useState<'candidate' | 'recruiter'>('recruiter');
+  const [role, setRole] = useState<'candidate' | 'recruiter'>('candidate');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,7 +23,6 @@ export default function LoginPage() {
 
     try {
       if (isSignUp) {
-        // 1. Create Auth User
         const { data: authData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -31,7 +30,6 @@ export default function LoginPage() {
         if (signUpError) throw signUpError;
 
         if (authData.user) {
-          // 2. Save Role & Name to profiles table
           const { error: profileError } = await supabase.from('profiles').insert([
             {
               id: authData.user.id,
@@ -42,24 +40,28 @@ export default function LoginPage() {
           ]);
           if (profileError) throw profileError;
 
-          router.push(role === 'recruiter' ? '/employer/pipeline' : '/');
+          router.push(role === 'recruiter' ? '/recruiter' : '/');
         }
       } else {
-        // 1. Sign In
         const { data: authData, error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
         if (signInError) throw signInError;
 
-        // 2. Check User Role and Redirect
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
           .eq('id', authData.user.id)
           .single();
 
-        router.push(profile?.role === 'recruiter' ? '/employer/pipeline' : '/');
+        if (profile?.role === 'admin') {
+          router.push('/admin');
+        } else if (profile?.role === 'recruiter') {
+          router.push('/recruiter');
+        } else {
+          router.push('/');
+        }
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Authentication failed');
@@ -93,17 +95,6 @@ export default function LoginPage() {
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={() => setRole('recruiter')}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs font-semibold transition ${
-                    role === 'recruiter'
-                      ? 'bg-teal-50 border-teal-600 text-teal-700'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  <Briefcase className="w-4 h-4" /> Recruiter
-                </button>
-                <button
-                  type="button"
                   onClick={() => setRole('candidate')}
                   className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs font-semibold transition ${
                     role === 'candidate'
@@ -112,6 +103,17 @@ export default function LoginPage() {
                   }`}
                 >
                   <UserCheck className="w-4 h-4" /> Candidate
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRole('recruiter')}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs font-semibold transition ${
+                    role === 'recruiter'
+                      ? 'bg-teal-50 border-teal-600 text-teal-700'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <Briefcase className="w-4 h-4" /> Recruiter
                 </button>
               </div>
 
@@ -139,7 +141,7 @@ export default function LoginPage() {
               <input
                 type="email"
                 required
-                placeholder="you@company.com"
+                placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-slate-900"
@@ -172,18 +174,26 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 text-center text-xs text-slate-600">
-          {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setIsSignUp(!isSignUp);
-              setErrorMsg('');
-            }}
-            className="text-teal-600 font-semibold hover:underline"
-          >
-            {isSignUp ? 'Sign In' : 'Sign Up'}
-          </button>
+        <div className="mt-6 text-center text-xs text-slate-600 space-y-2">
+          <div>
+            {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignUp(!isSignUp);
+                setErrorMsg('');
+              }}
+              className="text-teal-600 font-semibold hover:underline"
+            >
+              {isSignUp ? 'Sign In' : 'Sign Up'}
+            </button>
+          </div>
+          <div className="pt-2 border-t border-slate-100">
+            Hiring for a team?{' '}
+            <Link href="/recruiter" className="text-teal-700 font-semibold hover:underline">
+              Recruiter Portal →
+            </Link>
+          </div>
         </div>
       </div>
     </div>
