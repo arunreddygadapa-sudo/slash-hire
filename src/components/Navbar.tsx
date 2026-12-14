@@ -9,12 +9,10 @@ import {
   LogIn,
   LogOut,
   Download,
-  Shield,
   Sun,
   Moon,
   Search,
   X,
-  Briefcase,
   Home,
 } from 'lucide-react';
 
@@ -76,18 +74,19 @@ export default function Navbar() {
     e.preventDefault();
     const q = searchQuery.trim();
     if (q) {
-      router.push(`/dashboard?q=${encodeURIComponent(q)}`);
+      router.push(`/?q=${encodeURIComponent(q)}`);
     } else {
-      router.push('/dashboard');
+      router.push('/');
     }
   };
 
   const handleLogout = async () => {
+    const wasRecruiter = role === 'recruiter' || role === 'admin';
     await supabase.auth.signOut();
     setLoggedIn(false);
     setRole(null);
     setDrawerOpen(false);
-    router.push('/');
+    router.push(wasRecruiter ? '/recruiter' : '/');
     router.refresh();
   };
 
@@ -98,7 +97,10 @@ export default function Navbar() {
       <div className="sticky top-3 z-40 px-4">
         <nav className="glass-nav max-w-7xl mx-auto px-5 py-3 rounded-2xl flex justify-between items-center gap-4">
           {/* Brand */}
-          <Link href={loggedIn && !isRecruiterOrAdmin ? '/dashboard' : '/'} className="flex items-center gap-2.5 shrink-0">
+          <Link
+            href={isRecruiterOrAdmin ? '/recruiter' : '/'}
+            className="flex items-center gap-2.5 shrink-0"
+          >
             <img
               src="/logo.png"
               alt="Slash Hire Logo"
@@ -155,17 +157,15 @@ export default function Navbar() {
               <span className="hidden xl:inline">Download C-Agent</span>
             </Link>
 
+            {/* Recruiter Controls (Admin link intentionally hidden — access directly via /admin) */}
             {isRecruiterOrAdmin && (
               <>
-                {role === 'admin' && (
-                  <Link
-                    href="/admin"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-900 bg-white/70 hover:bg-white border border-white/80 px-3 py-2 rounded-full transition"
-                  >
-                    <Shield className="w-4 h-4" />
-                    Admin
-                  </Link>
-                )}
+                <Link
+                  href="/recruiter"
+                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
+                >
+                  Overview
+                </Link>
                 <Link
                   href="/employer/talent-pool"
                   className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
@@ -260,20 +260,12 @@ export default function Navbar() {
 
               <div className="space-y-1.5 pt-2 border-t border-slate-200/70">
                 <Link
-                  href="/dashboard"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-800 hover:bg-teal-50/70 transition"
-                >
-                  <Home className="w-4 h-4 text-teal-700" />
-                  My Home
-                </Link>
-                <Link
                   href="/"
                   onClick={() => setDrawerOpen(false)}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-800 hover:bg-teal-50/70 transition"
                 >
-                  <Briefcase className="w-4 h-4 text-teal-700" />
-                  Browse All Jobs
+                  <Home className="w-4 h-4 text-teal-700" />
+                  Jobs &amp; Home
                 </Link>
                 <Link
                   href="/download-agent"
