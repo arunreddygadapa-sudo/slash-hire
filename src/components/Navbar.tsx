@@ -13,7 +13,6 @@ import {
   Sun,
   Moon,
   Search,
-  User,
   X,
   Briefcase,
   Home,
@@ -134,7 +133,7 @@ export default function Navbar() {
           )}
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
@@ -153,7 +152,7 @@ export default function Navbar() {
               className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800 bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200/80 backdrop-blur-md px-3.5 py-2 rounded-full transition"
             >
               <Download className="w-4 h-4" />
-              <span className="hidden sm:inline">Download C-Agent</span>
+              <span className="hidden xl:inline">Download C-Agent</span>
             </Link>
 
             {isRecruiterOrAdmin && (
@@ -161,27 +160,39 @@ export default function Navbar() {
                 {role === 'admin' && (
                   <Link
                     href="/admin"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-900 bg-white/70 hover:bg-white border border-white/80 px-3.5 py-2 rounded-full transition"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-900 bg-white/70 hover:bg-white border border-white/80 px-3 py-2 rounded-full transition"
                   >
                     <Shield className="w-4 h-4" />
-                    Admin Portal
+                    Admin
                   </Link>
                 )}
                 <Link
                   href="/employer/talent-pool"
-                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-3 py-2 rounded-full hover:bg-white/60 transition"
+                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
                 >
                   Talent Pool
                 </Link>
                 <Link
                   href="/employer/pipeline"
-                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-3 py-2 rounded-full hover:bg-white/60 transition"
+                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
                 >
                   ATS Pipeline
                 </Link>
                 <Link
+                  href="/employer/analytics"
+                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
+                >
+                  Analytics
+                </Link>
+                <Link
+                  href="/employer/billing"
+                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
+                >
+                  Billing
+                </Link>
+                <Link
                   href="/employer/jobs/new"
-                  className="glass-btn-primary inline-flex items-center gap-2 text-white text-sm font-medium px-4 py-2 rounded-full"
+                  className="glass-btn-primary inline-flex items-center gap-1.5 text-white text-sm font-medium px-4 py-2 rounded-full"
                 >
                   <PlusCircle className="w-4 h-4" />
                   Post a Job
@@ -193,7 +204,7 @@ export default function Navbar() {
               isRecruiterOrAdmin ? (
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-red-600 px-3 py-2 rounded-full hover:bg-white/60 transition"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-red-600 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
                 >
                   <LogOut className="w-4 h-4" /> Logout
                 </button>
@@ -224,7 +235,7 @@ export default function Navbar() {
         </nav>
       </div>
 
-      {/* Candidate Slide-Over Profile Drawer (Naukri-style, no Pro/Paid clutter) */}
+      {/* Candidate Slide-Over Profile Drawer */}
       {drawerOpen && !isRecruiterOrAdmin && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-sm">
           <div className="w-full max-w-xs h-full bg-white/90 dark:bg-slate-900/95 backdrop-blur-2xl border-l border-white/60 dark:border-white/10 p-6 flex flex-col justify-between shadow-2xl">
