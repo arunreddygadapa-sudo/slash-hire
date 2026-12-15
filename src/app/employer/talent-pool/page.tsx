@@ -17,6 +17,7 @@ import {
   Sparkles,
   Loader2,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface Candidate {
@@ -374,6 +375,14 @@ export default function TalentPoolPage() {
                         <FileText className="w-3.5 h-3.5 text-red-500" /> Resume
                       </a>
                     )}
+
+                    <Link
+                      href={`/u/${c.id}`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5 text-teal-700" /> Passport
+                    </Link>
 
                     {c.phone && (
                       <a

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import PwaRegistrar from "@/components/PwaRegistrar";
 import SplashScreen from "@/components/SplashScreen";
@@ -16,47 +17,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://slashhire.in"),
   applicationName: "Slash Hire",
-  title: {
-    default: "Slash Hire | AI-Verified Hiring, Adaptive Video Screening & ATS",
-    template: "%s | Slash Hire",
-  },
+  title: "Slash Hire | AI-Verified Hiring, Adaptive Video Screening & ATS",
   description:
     "Slash Hire is an AI-verified hiring platform and end-to-end ATS by Cognisys IT Solutions. Discover verified jobs, run AI Skill-Gap X-Ray, complete adaptive video screenings, earn a Verified Skill Passport, and eliminate proxy interviews with full-screen C-Agent integrity.",
-  alternates: {
-    canonical: "https://slashhire.in/",
-  },
-  icons: {
-    icon: [
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    shortcut: "/icon-512.png",
-    apple: "/icon-512.png",
-  },
-  openGraph: {
-    type: "website",
-    url: "https://slashhire.in/",
-    siteName: "Slash Hire",
-    title: "Slash Hire | AI-Verified Hiring, Adaptive Video Screening & ATS",
-    description:
-      "Slash Hire is an AI-verified hiring platform and end-to-end ATS by Cognisys IT Solutions. Discover verified jobs, run AI Skill-Gap X-Ray, complete adaptive video screenings, and prevent proxy interviews with C-Agent integrity.",
-    images: [
-      {
-        url: "/icon-512.png",
-        width: 512,
-        height: 512,
-        alt: "Slash Hire Logo",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary",
-    title: "Slash Hire | AI-Verified Hiring, Adaptive Video Screening & ATS",
-    description:
-      "AI-verified jobs, Skill-Gap X-Ray, adaptive video screening, Verified Skill Passports, and C-Agent interview integrity by Cognisys IT Solutions.",
-    images: ["/icon-512.png"],
-  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -108,12 +72,33 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="icon" href="/icon-512.png" type="image/png" sizes="512x512" />
+        <link rel="apple-touch-icon" href="/icon-512.png" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Slash Hire" />
+        <meta
+          property="og:title"
+          content="Slash Hire | AI-Verified Hiring, Adaptive Video Screening & ATS"
+        />
+        <meta
+          property="og:description"
+          content="Slash Hire is an AI-verified hiring platform and end-to-end ATS by Cognisys IT Solutions featuring AI Skill-Gap X-Ray, adaptive video screening, Verified Skill Passports, and full-screen C-Agent interview integrity."
+        />
+        <meta property="og:image" content="https://slashhire.in/icon-512.png" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:image" content="https://slashhire.in/icon-512.png" />
+      </head>
       <body className="min-h-full flex flex-col">
         <script
           type="application/ld+json"
