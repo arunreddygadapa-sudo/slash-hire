@@ -3,10 +3,11 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "in.slashhire.app",
+      "package_name": "YOUR_PACKAGE_NAME_HERE",
       "sha256_cert_fingerprints": [
+        "2A:0A:5A:5A:DF:AD:EF:37:83:EB:39:46:81:20:27:FC:7F:FF:0D:9C:FF:C9:7C:54:92:01:20:18:D2:CF:02:8E",
         "1D:5D:57:85:76:D8:CA:14:AE:F6:D8:1A:3A:91:07:10:EB:C1:42:9D:DB:72:E9:5A:9B:DB:5C:9F:83:05:AC:8D",
-        "2A:0A:5A:5A:DF:AD:EF:37:83:EB:39:46:81:20:27:FC:7F:FF:0D:9C:FF:C9:7C:54:92:01:20:18:D2:CF:02:8E"
+        "AE:DB:52:AE:17:E0:D7:4E:BC:1C:14:32:4B:8C:24:28:A7:48:D8:75:3C:C9:BC:B1:8A:51:DB:D6:25:E1:2D:88"
       ]
     }
   }
