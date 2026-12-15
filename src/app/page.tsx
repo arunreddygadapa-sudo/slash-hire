@@ -317,7 +317,7 @@ function CandidateHomeContent() {
       {/* Main 3-Column Job Portal */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT SIDEBAR: Profile Card / Sign In + AI Skill-Gap X-Ray */}
-        <aside className="lg:col-span-3 space-y-4">
+        <aside className="order-2 lg:order-1 lg:col-span-3 space-y-4">
           <div className="glass-card p-6 text-center space-y-4">
             {loggedIn ? (
               <>
@@ -443,7 +443,7 @@ function CandidateHomeContent() {
         </aside>
 
         {/* CENTER FEED: Jobs / Applications Tabs */}
-        <section className="lg:col-span-6 space-y-5">
+        <section className="order-1 lg:order-2 lg:col-span-6 space-y-5">
           <div className="glass-card p-6 space-y-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-extrabold text-black">
@@ -683,7 +683,7 @@ function CandidateHomeContent() {
         </section>
 
         {/* RIGHT SIDEBAR: C-Agent Download & Free Interview Tips */}
-        <aside className="lg:col-span-3 space-y-4">
+        <aside className="order-3 lg:col-span-3 space-y-4">
           <div className="glass-card p-5 space-y-3">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-black bg-white/80 border border-black/15 px-2.5 py-1 rounded-full">
               <Sparkles className="w-3.5 h-3.5" />

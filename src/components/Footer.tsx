@@ -9,11 +9,11 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 items-start">
         {/* Col 1: Bigger Logo + Original Size Brand + Contact */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <img
-              src="/logo.png"
+              src="/icon-512.png"
               alt="Slash Hire"
-              className="h-14 w-auto object-contain"
+              className="h-12 w-12 object-contain"
             />
             <span className="text-xl font-black tracking-tight whitespace-nowrap text-teal-800 dark:text-teal-400">
               Slash <span className="text-amber-600 dark:text-amber-400">Hire</span>
@@ -85,17 +85,14 @@ export default function Footer() {
             </Link>
           </li>
           <li>
-            <a href="mailto:Support@slashhire.in" className="hover:text-black transition">
+            <Link href="/help-center" className="hover:text-black transition">
               Help center
-            </a>
+            </Link>
           </li>
           <li>
-            <a
-              href="mailto:Support@slashhire.in?subject=Report%20Issue"
-              className="hover:text-black transition"
-            >
+            <Link href="/report-issue" className="hover:text-black transition">
               Report issue
-            </a>
+            </Link>
           </li>
         </ul>
 
@@ -107,12 +104,12 @@ export default function Footer() {
             </Link>
           </li>
           <li>
-            <Link href="/about#recruiters" className="hover:text-black transition">
+            <Link href="/trust-safety" className="hover:text-black transition">
               Trust &amp; safety
             </Link>
           </li>
           <li>
-            <Link href="/about" className="hover:text-black transition">
+            <Link href="/trust-safety#integrity" className="hover:text-black transition">
               Integrity standards
             </Link>
           </li>

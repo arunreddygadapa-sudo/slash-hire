@@ -1,70 +1,94 @@
+import Link from 'next/link';
 import Navbar from '@/components/Navbar';
-import { Shield } from 'lucide-react';
+import { Lock, FileText, Mail, Phone, MapPin } from 'lucide-react';
 
 export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-transparent flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto py-12 px-4">
-        <article className="glass-card p-8 sm:p-10 space-y-6 text-sm text-slate-700 leading-relaxed">
-          <div className="space-y-2 border-b border-slate-200/80 pb-5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">
-              <Shield className="w-3.5 h-3.5" /> Privacy Policy
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Slash Hire Privacy Policy
-            </h1>
-            <p className="text-xs text-slate-500">
-              Effective Date: December 2026 • Operated by Cognisys Soft Services &amp; IT Solutions LLP
-            </p>
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-6">
+        <div className="space-y-2 text-center">
+          <div className="inline-flex items-center gap-1.5 glass-pill px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest text-teal-800 dark:text-teal-300">
+            <Lock className="w-3.5 h-3.5 text-amber-600" />
+            Legal &amp; Data Protection
           </div>
+          <h1 className="text-3xl sm:text-4xl font-black text-black tracking-tight">
+            Privacy Policy
+          </h1>
+          <p className="text-xs text-neutral-600">
+            Last Updated: December 2026 • Operated by Cognisys Soft Services &amp; IT Solutions LLP
+          </p>
+        </div>
 
+        <article className="glass-card p-6 sm:p-8 space-y-6 text-xs sm:text-sm text-neutral-700 leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-slate-900">1. Who We Are</h2>
+            <h2 className="text-base font-extrabold text-black flex items-center gap-2">
+              <FileText className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              1. Information We Collect
+            </h2>
             <p>
-              Slash Hire (<strong>slashhire.in</strong>) is a recruitment, AI screening, and interview integrity platform owned and operated by{' '}
-              <strong>Cognisys Soft Services &amp; IT Solutions LLP</strong>, Hyderabad, Telangana, India.
+              When you register on Slash Hire (<strong>slashhire.in</strong>), we collect only the personal data necessary to provide recruitment, skill matching, and ATS services:
             </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-base font-bold text-slate-900">2. Information We Collect</h2>
             <ul className="list-disc pl-5 space-y-1">
-              <li>
-                <strong>Candidates:</strong> Full name, email address, verified mobile number, current location, date of birth, gender, resume/CV files, skills, CTC/notice period details, and recorded AI video screening responses.
-              </li>
-              <li>
-                <strong>Recruiters &amp; Employers:</strong> Work email, mobile number, company details, job postings, and subscription billing metadata processed securely via Razorpay.
-              </li>
-              <li>
-                <strong>C-Agent Integrity Telemetry:</strong> During active, consented interview sessions only, C-Agent records process/window integrity flags and display configuration to compute a session Trust Score. C-Agent does not run outside active interview sessions.
-              </li>
+              <li><strong>Account &amp; Identity Data:</strong> Full name, email address, phone number, current location, date of birth, and gender.</li>
+              <li><strong>Career &amp; Application Data:</strong> Resumes (PDF/DOCX), skills, employment history, expected CTC, notice period, and job application records.</li>
+              <li><strong>AI Screening Media:</strong> Video/audio responses recorded voluntarily during adaptive screenings.</li>
+              <li><strong>C-Agent Session Logs:</strong> Process/window integrity flags and display counts collected solely while an interview session code is active.</li>
             </ul>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-slate-900">3. How We Use Your Data</h2>
-            <p>
-              We use your information strictly to match candidates with open roles, generate Verified Skill Passports and Client Dossiers for hiring evaluation, verify identities via OTP, send transactional application/interview notifications, and process employer subscriptions. We never sell personal data to third-party data brokers.
+            <h2 className="text-base font-extrabold text-black">2. How We Use Your Data</h2>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>To verify your account via Email OTP and maintain secure authentication.</li>
+              <li>To calculate AI Skill-Gap X-Ray job matches and generate your Verified Skill Passport.</li>
+              <li>To share your application dossier with the specific employers/recruiters you apply to or opt into.</li>
+              <li>To provide customer support and investigate tickets submitted through our Help Center.</li>
+            </ul>
+            <p className="font-semibold text-black">
+              We never sell your personal contact details or resume data to third-party data brokers or spam networks.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-slate-900">4. Data Security &amp; Retention</h2>
+            <h2 className="text-base font-extrabold text-black">3. Data Storage, Security &amp; Retention</h2>
             <p>
-              All authentication, profile records, and uploaded resumes are stored using encrypted cloud infrastructure (Supabase &amp; TLS). Payment card/UPI details are handled directly by Razorpay and are never stored on Slash Hire servers.
+              Your profile, resumes, and screening recordings are stored on encrypted cloud infrastructure with role-based access controls. We retain account data while your account remains active or as required by applicable Indian law (including the Digital Personal Data Protection Act).
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-slate-900">5. Your Rights &amp; Contact</h2>
+            <h2 className="text-base font-extrabold text-black">4. Your Rights &amp; Account Deletion</h2>
             <p>
-              You may request access, correction, or deletion of your account and profile data at any time by emailing{' '}
-              <a href="mailto:support@slashhire.in" className="text-teal-700 font-semibold hover:underline">
-                support@slashhire.in
-              </a>.
+              You may update your profile details at any time from your <Link href="/profile" className="underline font-semibold text-black">Candidate Profile</Link>. To request a full export or permanent deletion of your account, resumes, and screening videos, raise a request via our <Link href="/help-center" className="underline font-semibold text-black">Help Center</Link> or email our Grievance Officer below. Verified deletion requests are completed within 14 business days.
             </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-base font-extrabold text-black">5. Cookies &amp; Local Storage</h2>
+            <p>
+              Slash Hire uses essential session cookies and browser local storage solely for authentication state, dark/light theme preferences, and saving your Skill-Gap X-Ray skill list.
+            </p>
+          </section>
+
+          <section className="pt-4 border-t border-black/10 space-y-2">
+            <h2 className="text-base font-extrabold text-black">6. Data Controller &amp; Grievance Officer</h2>
+            <p className="font-bold text-black">Cognisys Soft Services &amp; IT Solutions LLP</p>
+            <div className="space-y-1.5 text-xs">
+              <p className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                6-243/SP Boduppal, Hyderabad, Telangana, India — 500039
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <a href="mailto:Support@slashhire.in" className="underline">Support@slashhire.in</a>
+              </p>
+              <p className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 shrink-0" />
+                <a href="tel:+919885550735" className="underline">+91 9885550735</a>
+              </p>
+            </div>
           </section>
         </article>
       </main>
