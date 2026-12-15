@@ -106,19 +106,19 @@ export default function Navbar() {
     <>
       <header className="sticky top-0 z-40 glass-nav">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center gap-4">
-          {/* Left: Brand + Indeed-Style Underline Nav */}
+          {/* Top Left: Colored Logo + Bold Logo-Colored "Slash Hire" */}
           <div className="flex items-center gap-7 h-full">
             <Link
               href={isRecruiterOrAdmin ? '/recruiter' : '/'}
-              className="flex items-center gap-2 shrink-0"
+              className="flex items-center gap-2.5 shrink-0"
             >
               <img
                 src="/logo.png"
                 alt="Slash Hire Logo"
-                className="h-8 w-8 object-contain grayscale contrast-125"
+                className="h-9 w-9 object-contain"
               />
-              <span className="text-xl font-black tracking-tight text-black">
-                Slash <span className="font-light text-neutral-600">Hire</span>
+              <span className="text-2xl font-black tracking-tight text-teal-800 dark:text-teal-400">
+                Slash <span className="text-amber-600 dark:text-amber-400">Hire</span>
               </span>
             </Link>
 
@@ -131,7 +131,7 @@ export default function Navbar() {
                     href={item.href}
                     className={`h-full inline-flex items-center text-sm transition border-b-2 ${
                       isActive
-                        ? 'border-black dark:border-white font-semibold text-black'
+                        ? 'border-black dark:border-white font-bold text-black'
                         : 'border-transparent text-neutral-600 hover:text-black hover:border-neutral-300'
                     }`}
                   >
@@ -148,7 +148,7 @@ export default function Navbar() {
               type="button"
               onClick={toggleTheme}
               title={darkMode ? 'Switch to Light Glass' : 'Switch to Dark Glass'}
-              className="p-2 rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-neutral-900/70 hover:bg-white dark:hover:bg-neutral-800 transition text-black"
+              className="p-2 rounded-full border border-black/10 dark:border-white/15 bg-white/75 dark:bg-neutral-900/70 hover:bg-white dark:hover:bg-neutral-800 transition text-black"
             >
               {darkMode ? (
                 <Sun className="w-4 h-4 text-white" />
@@ -180,7 +180,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(true)}
-                    className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-black/15 dark:border-white/20 bg-white/70 dark:bg-neutral-900/70 hover:bg-white transition text-black"
+                    className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-black/15 dark:border-white/20 bg-white/80 dark:bg-neutral-900/70 hover:bg-white transition text-black"
                     title="Open Profile Menu"
                   >
                     <span className="w-7 h-7 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-bold flex items-center justify-center uppercase">
@@ -207,7 +207,7 @@ export default function Navbar() {
                   <span className="h-4 w-px bg-neutral-300 dark:bg-neutral-700" />
                   <Link
                     href="/recruiter"
-                    className="font-medium text-neutral-800 hover:text-black transition"
+                    className="font-semibold text-neutral-800 hover:text-black transition"
                   >
                     Employers / Post Job
                   </Link>
@@ -215,7 +215,6 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Mobile Menu Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -274,7 +273,7 @@ export default function Navbar() {
       {/* Candidate Slide-Over Profile Drawer */}
       {drawerOpen && !isRecruiterOrAdmin && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm">
-          <div className="w-full max-w-xs h-full bg-white/90 dark:bg-neutral-950/95 backdrop-blur-2xl border-l border-black/10 dark:border-white/15 p-6 flex flex-col justify-between shadow-2xl">
+          <div className="w-full max-w-xs h-full bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border-l border-black/10 dark:border-white/15 p-6 flex flex-col justify-between shadow-2xl">
             <div className="space-y-6">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">

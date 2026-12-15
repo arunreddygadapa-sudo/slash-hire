@@ -5,26 +5,26 @@ export default function Footer() {
   const year = 2026;
 
   return (
-    <footer className="mt-20 border-t border-black/10 dark:border-white/10 bg-white/75 dark:bg-neutral-950/80 backdrop-blur-2xl text-neutral-800 dark:text-neutral-200">
+    <footer className="mt-20 border-t border-black/10 dark:border-white/10 bg-white/85 dark:bg-neutral-950/90 backdrop-blur-2xl text-neutral-800 dark:text-neutral-200">
       <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 items-start">
-        {/* Col 1: Brand + Cognisys IT Solutions + Contact Us */}
+        {/* Col 1: Colored Logo + Bold Brand + Contact */}
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             <img
               src="/logo.png"
               alt="Slash Hire"
-              className="h-9 w-9 object-contain grayscale contrast-125"
+              className="h-9 w-9 object-contain"
             />
-            <span className="text-xl font-black tracking-tight text-black">
-              Slash <span className="font-light text-neutral-600">Hire</span>
+            <span className="text-2xl font-black tracking-tight text-teal-800 dark:text-teal-400">
+              Slash <span className="text-amber-600 dark:text-amber-400">Hire</span>
             </span>
           </div>
 
-          <p className="text-xs font-semibold text-neutral-700">
+          <p className="text-xs font-bold text-neutral-700">
             A Cognisys IT Solutions Product
           </p>
 
-          <div className="space-y-1.5 text-xs text-neutral-600 pt-1">
+          <div className="space-y-1.5 text-xs text-neutral-700 pt-1">
             <p className="font-bold text-black">Contact us</p>
             <a
               href="mailto:Support@slashhire.in"
@@ -44,7 +44,7 @@ export default function Footer() {
         </div>
 
         {/* Col 2 */}
-        <ul className="space-y-2.5 text-xs font-medium text-neutral-700">
+        <ul className="space-y-2.5 text-xs font-semibold text-neutral-700">
           <li>
             <Link href="/about" className="hover:text-black transition">
               About us
@@ -73,7 +73,7 @@ export default function Footer() {
         </ul>
 
         {/* Col 3 */}
-        <ul className="space-y-2.5 text-xs font-medium text-neutral-700">
+        <ul className="space-y-2.5 text-xs font-semibold text-neutral-700">
           <li>
             <Link href="/profile" className="hover:text-black transition">
               Candidate profile
@@ -100,7 +100,7 @@ export default function Footer() {
         </ul>
 
         {/* Col 4 */}
-        <ul className="space-y-2.5 text-xs font-medium text-neutral-700">
+        <ul className="space-y-2.5 text-xs font-semibold text-neutral-700">
           <li>
             <Link href="/privacy" className="hover:text-black transition">
               Privacy policy
@@ -118,10 +118,10 @@ export default function Footer() {
           </li>
         </ul>
 
-        {/* Col 5: Naukri-style "Apply on the go" Liquid Glass Card */}
+        {/* Col 5: Naukri-Style Glossy "Apply on the go" Card */}
         <div className="glass-card p-5 space-y-3">
           <div>
-            <h3 className="text-sm font-bold text-black">Apply on the go</h3>
+            <h3 className="text-sm font-extrabold text-black">Apply on the go</h3>
             <p className="text-[11px] text-neutral-600 mt-0.5">
               Get real-time job updates on our App
             </p>
@@ -147,7 +147,7 @@ export default function Footer() {
 
       {/* Bottom Strip */}
       <div className="border-t border-black/10 dark:border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-neutral-500">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-medium text-neutral-600">
           <p>© {year} Slash Hire — A Cognisys IT Solutions Product. All rights reserved.</p>
           <p>Support@slashhire.in • +91 9885550735</p>
         </div>
