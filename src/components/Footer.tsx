@@ -7,15 +7,15 @@ export default function Footer() {
   return (
     <footer className="mt-20 border-t border-black/10 dark:border-white/10 bg-white/85 dark:bg-neutral-950/90 backdrop-blur-2xl text-neutral-800 dark:text-neutral-200">
       <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 items-start">
-        {/* Col 1: Extra-Large Colored Logo + Bold Brand + Contact */}
+        {/* Col 1: Bigger Logo + Original Size Brand + Contact */}
         <div className="space-y-4">
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-2.5">
             <img
               src="/logo.png"
               alt="Slash Hire"
-              className="h-16 w-16 object-contain"
+              className="h-14 w-auto object-contain"
             />
-            <span className="text-3xl sm:text-4xl font-black tracking-tight text-teal-800 dark:text-teal-400">
+            <span className="text-xl font-black tracking-tight whitespace-nowrap text-teal-800 dark:text-teal-400">
               Slash <span className="text-amber-600 dark:text-amber-400">Hire</span>
             </span>
           </div>
