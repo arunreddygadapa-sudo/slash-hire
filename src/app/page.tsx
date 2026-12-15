@@ -266,12 +266,12 @@ function CandidateHomeContent() {
       {/* Indeed-Style Monochrome Hero & Dual Search Bar */}
       <section className="max-w-5xl w-full mx-auto px-4 pt-10 pb-4 text-center space-y-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 glass-pill px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest text-neutral-700">
-            <ShieldCheck className="w-3.5 h-3.5 text-black" />
+          <div className="inline-flex items-center gap-1.5 glass-pill px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest text-teal-800 dark:text-teal-300">
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             A Cognisys IT Solutions Product
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-black">
-            Slash <span className="font-light text-neutral-600">Hire</span>
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-teal-800 dark:text-teal-400">
+            Slash <span className="text-amber-600 dark:text-amber-400">Hire</span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-600 max-w-xl mx-auto">
             AI-verified jobs, instant Skill-Gap X-Ray, adaptive video screening, and full-screen C-Agent interview integrity.
