@@ -26,24 +26,24 @@ export default function SplashScreen() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-950 transition-opacity duration-400 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black transition-opacity duration-400 ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       <div className="flex flex-col items-center gap-4 animate-pulse">
-        <div className="w-20 h-20 rounded-3xl bg-white/10 border border-teal-500/40 flex items-center justify-center shadow-2xl shadow-teal-900/40">
+        <div className="w-20 h-20 rounded-3xl bg-white/10 backdrop-blur-2xl border border-white/25 flex items-center justify-center shadow-2xl shadow-white/10">
           <img
             src="/logo.png"
             alt="Slash Hire"
-            className="w-12 h-12 object-contain"
+            className="w-12 h-12 object-contain grayscale contrast-125"
           />
         </div>
         <div className="text-center">
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            Slash <span className="text-amber-500">Hire</span>
+          <h1 className="text-2xl font-black tracking-tight text-white">
+            Slash <span className="font-light text-neutral-400">Hire</span>
           </h1>
-          <p className="text-[11px] uppercase tracking-widest text-teal-400 mt-1">
-            by Cognisys Soft Services &amp; IT Solutions
+          <p className="text-[11px] uppercase tracking-widest text-neutral-400 mt-1">
+            A Cognisys IT Solutions Product
           </p>
         </div>
       </div>

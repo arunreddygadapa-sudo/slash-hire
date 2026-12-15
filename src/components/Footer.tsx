@@ -1,131 +1,155 @@
 import Link from 'next/link';
-import { ShieldCheck, Mail, MapPin, ArrowUpRight } from 'lucide-react';
+import { Mail, Phone, Smartphone, Monitor } from 'lucide-react';
 
 export default function Footer() {
   const year = 2026;
 
   return (
-    <footer className="mt-16 bg-slate-950 text-slate-300 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-        {/* Brand & Parent Company */}
+    <footer className="mt-20 border-t border-black/10 dark:border-white/10 bg-white/75 dark:bg-neutral-950/80 backdrop-blur-2xl text-neutral-800 dark:text-neutral-200">
+      <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 items-start">
+        {/* Col 1: Brand + Cognisys IT Solutions + Contact Us */}
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             <img
               src="/logo.png"
-              alt="Slash Hire Logo"
-              className="h-9 w-9 object-contain rounded-lg bg-white/10 p-1"
+              alt="Slash Hire"
+              className="h-9 w-9 object-contain grayscale contrast-125"
             />
-            <span className="text-xl font-bold tracking-tight text-white">
-              Slash <span className="text-amber-500">Hire</span>
+            <span className="text-xl font-black tracking-tight text-black">
+              Slash <span className="font-light text-neutral-600">Hire</span>
             </span>
           </div>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            AI-verified hiring, adaptive video screening, and real-time C-Agent interview integrity—built to eliminate resume spam and proxy interviews.
+
+          <p className="text-xs font-semibold text-neutral-700">
+            A Cognisys IT Solutions Product
           </p>
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-300 bg-teal-950/80 border border-teal-800/80 px-3 py-1.5 rounded-full">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-            A Product of Cognisys Soft Services &amp; IT Solutions LLP
+
+          <div className="space-y-1.5 text-xs text-neutral-600 pt-1">
+            <p className="font-bold text-black">Contact us</p>
+            <a
+              href="mailto:Support@slashhire.in"
+              className="flex items-center gap-2 hover:text-black transition"
+            >
+              <Mail className="w-3.5 h-3.5 shrink-0" />
+              <span>Support@slashhire.in</span>
+            </a>
+            <a
+              href="tel:+919885550735"
+              className="flex items-center gap-2 hover:text-black transition"
+            >
+              <Phone className="w-3.5 h-3.5 shrink-0" />
+              <span>+91 9885550735</span>
+            </a>
           </div>
         </div>
 
-        {/* For Candidates */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-            For Candidates
-          </h3>
-          <ul className="space-y-2 text-xs text-slate-400">
-            <li>
-              <Link href="/" className="hover:text-teal-400 transition">
-                Browse Verified Jobs
-              </Link>
-            </li>
-            <li>
-              <Link href="/profile" className="hover:text-teal-400 transition">
-                Complete Candidate Profile
-              </Link>
-            </li>
-            <li>
-              <Link href="/download-agent" className="hover:text-teal-400 transition">
-                Download C-Agent
-              </Link>
-            </li>
-            <li>
-              <Link href="/about#candidates" className="hover:text-teal-400 transition">
-                Why Candidates Choose Slash Hire
-              </Link>
-            </li>
-          </ul>
-        </div>
+        {/* Col 2 */}
+        <ul className="space-y-2.5 text-xs font-medium text-neutral-700">
+          <li>
+            <Link href="/about" className="hover:text-black transition">
+              About us
+            </Link>
+          </li>
+          <li>
+            <Link href="/about#candidates" className="hover:text-black transition">
+              Why Slash Hire
+            </Link>
+          </li>
+          <li>
+            <Link href="/recruiter" className="hover:text-black transition">
+              Employer home
+            </Link>
+          </li>
+          <li>
+            <Link href="/recruiter/signup" className="hover:text-black transition">
+              Request Callback
+            </Link>
+          </li>
+          <li>
+            <Link href="/download-agent" className="hover:text-black transition">
+              Download C-Agent
+            </Link>
+          </li>
+        </ul>
 
-        {/* For Recruiters */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-            For Recruiters
-          </h3>
-          <ul className="space-y-2 text-xs text-slate-400">
-            <li>
-              <Link href="/recruiter" className="hover:text-teal-400 transition">
-                Recruiter Portal
-              </Link>
-            </li>
-            <li>
-              <Link href="/recruiter/signup" className="hover:text-teal-400 transition">
-                Request Onboarding Callback
-              </Link>
-            </li>
-            <li>
-              <Link href="/employer/billing" className="hover:text-teal-400 transition">
-                Plans &amp; Pricing
-              </Link>
-            </li>
-            <li>
-              <Link href="/about#recruiters" className="hover:text-teal-400 transition">
-                Why Slash Hire vs. Others
-              </Link>
-            </li>
-          </ul>
-        </div>
+        {/* Col 3 */}
+        <ul className="space-y-2.5 text-xs font-medium text-neutral-700">
+          <li>
+            <Link href="/profile" className="hover:text-black transition">
+              Candidate profile
+            </Link>
+          </li>
+          <li>
+            <Link href="/employer/billing" className="hover:text-black transition">
+              Employer plans
+            </Link>
+          </li>
+          <li>
+            <a href="mailto:Support@slashhire.in" className="hover:text-black transition">
+              Help center
+            </a>
+          </li>
+          <li>
+            <a
+              href="mailto:Support@slashhire.in?subject=Report%20Issue"
+              className="hover:text-black transition"
+            >
+              Report issue
+            </a>
+          </li>
+        </ul>
 
-        {/* Company & Contact */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-            Company &amp; Legal
-          </h3>
-          <ul className="space-y-2 text-xs text-slate-400">
-            <li>
-              <Link href="/about" className="hover:text-teal-400 transition">
-                About Us &amp; Our Product
-              </Link>
-            </li>
-            <li>
-              <Link href="/privacy" className="hover:text-teal-400 transition">
-                Privacy Policy
-              </Link>
-            </li>
-            <li className="flex items-start gap-2 pt-1 text-slate-400">
-              <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-              <span>Hyderabad, Telangana, India</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-              <a
-                href="mailto:support@slashhire.in"
-                className="hover:text-teal-400 transition inline-flex items-center gap-1"
-              >
-                support@slashhire.in <ArrowUpRight className="w-3 h-3" />
-              </a>
-            </li>
-          </ul>
+        {/* Col 4 */}
+        <ul className="space-y-2.5 text-xs font-medium text-neutral-700">
+          <li>
+            <Link href="/privacy" className="hover:text-black transition">
+              Privacy policy
+            </Link>
+          </li>
+          <li>
+            <Link href="/about#recruiters" className="hover:text-black transition">
+              Trust &amp; safety
+            </Link>
+          </li>
+          <li>
+            <Link href="/about" className="hover:text-black transition">
+              Integrity standards
+            </Link>
+          </li>
+        </ul>
+
+        {/* Col 5: Naukri-style "Apply on the go" Liquid Glass Card */}
+        <div className="glass-card p-5 space-y-3">
+          <div>
+            <h3 className="text-sm font-bold text-black">Apply on the go</h3>
+            <p className="text-[11px] text-neutral-600 mt-0.5">
+              Get real-time job updates on our App
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Link
+              href="/"
+              className="glass-btn-primary inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              Get it on Google Play
+            </Link>
+            <Link
+              href="/download-agent"
+              className="glass-btn-secondary inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl"
+            >
+              <Monitor className="w-3.5 h-3.5" />
+              Desktop C-Agent
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="border-t border-slate-800/80 bg-slate-950/90">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-          <p>
-            © {year} <strong className="text-slate-300">Cognisys Soft Services &amp; IT Solutions LLP</strong>. All rights reserved.
-          </p>
-          <p>Slash Hire™ is a proprietary product of Cognisys Soft Services &amp; IT Solutions LLP.</p>
+      {/* Bottom Strip */}
+      <div className="border-t border-black/10 dark:border-white/10">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-neutral-500">
+          <p>© {year} Slash Hire — A Cognisys IT Solutions Product. All rights reserved.</p>
+          <p>Support@slashhire.in • +91 9885550735</p>
         </div>
       </div>
     </footer>

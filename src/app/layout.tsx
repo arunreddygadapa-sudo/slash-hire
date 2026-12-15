@@ -16,18 +16,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Slash Hire | AI-Verified Hiring & ATS by Cognisys",
+  title: "Slash Hire | AI-Verified Hiring & ATS",
   description:
-    "End-to-end ATS platform with real-time C-Agent interview integrity monitoring. A product of Cognisys Soft Services & IT Solutions LLP.",
+    "AI-verified hiring, adaptive video screening, and real-time C-Agent interview integrity. A Cognisys IT Solutions Product.",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "Slash Hire",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f766e",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

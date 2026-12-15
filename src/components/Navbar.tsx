@@ -2,21 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import {
   PlusCircle,
-  LogIn,
   LogOut,
   Download,
   Sun,
   Moon,
-  Search,
   X,
   Home,
+  User,
+  Info,
+  Menu,
 } from 'lucide-react';
 
 export default function Navbar() {
+  const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -24,7 +26,7 @@ export default function Navbar() {
   const [userName, setUserName] = useState<string>('Candidate');
   const [darkMode, setDarkMode] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('slash-hire-theme');
@@ -70,209 +72,259 @@ export default function Navbar() {
     }
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    if (q) {
-      router.push(`/?q=${encodeURIComponent(q)}`);
-    } else {
-      router.push('/');
-    }
-  };
-
   const handleLogout = async () => {
     const wasRecruiter = role === 'recruiter' || role === 'admin';
     await supabase.auth.signOut();
     setLoggedIn(false);
     setRole(null);
     setDrawerOpen(false);
+    setMobileMenuOpen(false);
     router.push(wasRecruiter ? '/recruiter' : '/');
     router.refresh();
   };
 
   const isRecruiterOrAdmin = role === 'recruiter' || role === 'admin';
 
+  const candidateLinks = [
+    { href: '/', label: 'Home' },
+    { href: '/about', label: 'Why Slash Hire' },
+    { href: '/download-agent', label: 'C-Agent' },
+    { href: '/profile', label: 'My Profile' },
+  ];
+
+  const recruiterLinks = [
+    { href: '/recruiter', label: 'Overview' },
+    { href: '/employer/talent-pool', label: 'Talent Pool' },
+    { href: '/employer/pipeline', label: 'ATS Pipeline' },
+    { href: '/employer/analytics', label: 'Analytics' },
+    { href: '/employer/billing', label: 'Billing' },
+  ];
+
+  const activeNavLinks = isRecruiterOrAdmin ? recruiterLinks : candidateLinks;
+
   return (
     <>
-      <div className="sticky top-3 z-40 px-4">
-        <nav className="glass-nav max-w-7xl mx-auto px-5 py-3 rounded-2xl flex justify-between items-center gap-4">
-          {/* Brand */}
-          <Link
-            href={isRecruiterOrAdmin ? '/recruiter' : '/'}
-            className="flex items-center gap-2.5 shrink-0"
-          >
-            <img
-              src="/logo.png"
-              alt="Slash Hire Logo"
-              className="h-9 w-9 object-contain"
-            />
-            <span className="text-xl font-bold tracking-tight text-teal-800">
-              Slash <span className="text-amber-600">Hire</span>
-            </span>
-          </Link>
-
-          {/* Candidate Search Bar (Hidden for Recruiters/Admins) */}
-          {!isRecruiterOrAdmin && (
-            <form
-              onSubmit={handleSearch}
-              className="hidden md:flex items-center flex-1 max-w-md bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-white/15 rounded-full px-3.5 py-1.5 shadow-sm"
+      <header className="sticky top-0 z-40 glass-nav">
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center gap-4">
+          {/* Left: Brand + Indeed-Style Underline Nav */}
+          <div className="flex items-center gap-7 h-full">
+            <Link
+              href={isRecruiterOrAdmin ? '/recruiter' : '/'}
+              className="flex items-center gap-2 shrink-0"
             >
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search jobs, skills, or locations..."
-                className="w-full bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none !border-0 !bg-transparent"
+              <img
+                src="/logo.png"
+                alt="Slash Hire Logo"
+                className="h-8 w-8 object-contain grayscale contrast-125"
               />
-              <button
-                type="submit"
-                className="p-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white transition"
-                title="Search jobs"
-              >
-                <Search className="w-3.5 h-3.5" />
-              </button>
-            </form>
-          )}
+              <span className="text-xl font-black tracking-tight text-black">
+                Slash <span className="font-light text-neutral-600">Hire</span>
+              </span>
+            </Link>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden md:flex items-center gap-6 h-full">
+              {activeNavLinks.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`h-full inline-flex items-center text-sm transition border-b-2 ${
+                      isActive
+                        ? 'border-black dark:border-white font-semibold text-black'
+                        : 'border-transparent text-neutral-600 hover:text-black hover:border-neutral-300'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: Theme Toggle | Sign in / Profile | IN En | Employers / Post Job */}
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               title={darkMode ? 'Switch to Light Glass' : 'Switch to Dark Glass'}
-              className="p-2 rounded-full border border-slate-200/70 bg-white/60 dark:bg-slate-800/70 hover:bg-white transition text-slate-700"
+              className="p-2 rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-neutral-900/70 hover:bg-white dark:hover:bg-neutral-800 transition text-black"
             >
               {darkMode ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4 text-white" />
               ) : (
-                <Moon className="w-4 h-4 text-teal-800" />
+                <Moon className="w-4 h-4 text-black" />
               )}
             </button>
 
-            <Link
-              href="/download-agent"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800 bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200/80 backdrop-blur-md px-3.5 py-2 rounded-full transition"
-            >
-              <Download className="w-4 h-4" />
-              <span className="hidden xl:inline">Download C-Agent</span>
-            </Link>
-
-            {/* Recruiter Controls (Admin link intentionally hidden — access directly via /admin) */}
-            {isRecruiterOrAdmin && (
-              <>
-                <Link
-                  href="/recruiter"
-                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
-                >
-                  Overview
-                </Link>
-                <Link
-                  href="/employer/talent-pool"
-                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
-                >
-                  Talent Pool
-                </Link>
-                <Link
-                  href="/employer/pipeline"
-                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
-                >
-                  ATS Pipeline
-                </Link>
-                <Link
-                  href="/employer/analytics"
-                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
-                >
-                  Analytics
-                </Link>
-                <Link
-                  href="/employer/billing"
-                  className="text-sm font-medium text-slate-700 hover:text-teal-700 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
-                >
-                  Billing
-                </Link>
+            <div className="hidden md:flex items-center gap-4 text-sm">
+              {isRecruiterOrAdmin && (
                 <Link
                   href="/employer/jobs/new"
-                  className="glass-btn-primary inline-flex items-center gap-1.5 text-white text-sm font-medium px-4 py-2 rounded-full"
+                  className="glass-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full"
                 >
-                  <PlusCircle className="w-4 h-4" />
+                  <PlusCircle className="w-3.5 h-3.5" />
                   Post a Job
                 </Link>
-              </>
-            )}
+              )}
 
-            {loggedIn ? (
-              isRecruiterOrAdmin ? (
-                <button
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-red-600 px-2.5 py-2 rounded-full hover:bg-white/60 transition"
-                >
-                  <LogOut className="w-4 h-4" /> Logout
-                </button>
+              {loggedIn ? (
+                isRecruiterOrAdmin ? (
+                  <button
+                    onClick={handleLogout}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-black transition"
+                  >
+                    <LogOut className="w-4 h-4" /> Logout
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(true)}
+                    className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-black/15 dark:border-white/20 bg-white/70 dark:bg-neutral-900/70 hover:bg-white transition text-black"
+                    title="Open Profile Menu"
+                  >
+                    <span className="w-7 h-7 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-bold flex items-center justify-center uppercase">
+                      {userName.charAt(0)}
+                    </span>
+                    <span className="text-xs font-semibold max-w-[100px] truncate">
+                      {userName}
+                    </span>
+                  </button>
+                )
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(true)}
-                  className="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-teal-200/80 bg-white/70 hover:bg-white transition text-slate-800"
-                  title="Open Profile Menu"
+                <Link
+                  href="/login"
+                  className="font-bold text-black hover:opacity-70 transition"
                 >
-                  <span className="w-7 h-7 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center uppercase">
-                    {userName.charAt(0)}
-                  </span>
-                  <span className="hidden sm:inline text-xs font-semibold max-w-[90px] truncate">
-                    {userName}
-                  </span>
-                </button>
-              )
-            ) : (
-              <Link
-                href="/login"
-                className="glass-btn-primary inline-flex items-center gap-1.5 text-white text-sm font-medium px-4 py-2 rounded-full"
-              >
-                <LogIn className="w-4 h-4" /> Sign In
-              </Link>
-            )}
+                  Sign in
+                </Link>
+              )}
+
+              {!isRecruiterOrAdmin && (
+                <>
+                  <span className="h-4 w-px bg-neutral-300 dark:bg-neutral-700" />
+                  <span className="text-xs font-medium text-neutral-500">IN En</span>
+                  <span className="h-4 w-px bg-neutral-300 dark:bg-neutral-700" />
+                  <Link
+                    href="/recruiter"
+                    className="font-medium text-neutral-800 hover:text-black transition"
+                  >
+                    Employers / Post Job
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-xl text-black hover:bg-black/5"
+              aria-label="Toggle Menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </nav>
-      </div>
+
+        {/* Mobile Dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden px-4 pb-4 pt-2 border-t border-black/10 dark:border-white/10 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl space-y-1 text-sm">
+            {activeNavLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2.5 px-2 rounded-lg font-medium text-neutral-800 hover:bg-black/5"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <div className="pt-2 mt-2 border-t border-black/10 dark:border-white/10 flex flex-col gap-2">
+              {loggedIn ? (
+                <button
+                  onClick={handleLogout}
+                  className="text-left py-2 px-2 font-semibold text-black"
+                >
+                  Logout ({userName})
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2 px-2 font-bold text-black"
+                >
+                  Sign in
+                </Link>
+              )}
+              {!isRecruiterOrAdmin && (
+                <Link
+                  href="/recruiter"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2 px-2 font-medium text-neutral-700"
+                >
+                  Employers / Post Job
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
 
       {/* Candidate Slide-Over Profile Drawer */}
       {drawerOpen && !isRecruiterOrAdmin && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-sm">
-          <div className="w-full max-w-xs h-full bg-white/90 dark:bg-slate-900/95 backdrop-blur-2xl border-l border-white/60 dark:border-white/10 p-6 flex flex-col justify-between shadow-2xl">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm">
+          <div className="w-full max-w-xs h-full bg-white/90 dark:bg-neutral-950/95 backdrop-blur-2xl border-l border-black/10 dark:border-white/15 p-6 flex flex-col justify-between shadow-2xl">
             <div className="space-y-6">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full border-2 border-teal-600 bg-teal-50 text-teal-800 font-bold text-lg flex items-center justify-center uppercase">
+                  <div className="w-12 h-12 rounded-full border-2 border-black dark:border-white bg-neutral-100 dark:bg-neutral-900 text-black font-bold text-lg flex items-center justify-center uppercase">
                     {userName.charAt(0)}
                   </div>
                   <div>
-                    <p className="font-bold text-slate-900 capitalize">{userName}</p>
-                    <p className="text-xs text-slate-600 truncate max-w-[170px]">{userEmail}</p>
+                    <p className="font-bold text-black capitalize">{userName}</p>
+                    <p className="text-xs text-neutral-600 truncate max-w-[170px]">{userEmail}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setDrawerOpen(false)}
-                  className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500"
+                  className="p-1.5 rounded-full hover:bg-black/5 text-neutral-600"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="space-y-1.5 pt-2 border-t border-slate-200/70">
+              <div className="space-y-1.5 pt-2 border-t border-black/10 dark:border-white/10">
                 <Link
                   href="/"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-800 hover:bg-teal-50/70 transition"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-800 hover:bg-black/5 transition"
                 >
-                  <Home className="w-4 h-4 text-teal-700" />
+                  <Home className="w-4 h-4 text-black" />
                   Jobs &amp; Home
+                </Link>
+                <Link
+                  href="/profile"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-800 hover:bg-black/5 transition"
+                >
+                  <User className="w-4 h-4 text-black" />
+                  My Profile
+                </Link>
+                <Link
+                  href="/about"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-800 hover:bg-black/5 transition"
+                >
+                  <Info className="w-4 h-4 text-black" />
+                  Why Slash Hire
                 </Link>
                 <Link
                   href="/download-agent"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-800 hover:bg-amber-50/70 transition"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-800 hover:bg-black/5 transition"
                 >
-                  <Download className="w-4 h-4 text-amber-600" />
+                  <Download className="w-4 h-4 text-black" />
                   Download C-Agent
                 </Link>
               </div>
@@ -280,7 +332,7 @@ export default function Navbar() {
 
             <button
               onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-sm font-semibold transition"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-black/20 dark:border-white/20 text-black hover:bg-black/5 text-sm font-semibold transition"
             >
               <LogOut className="w-4 h-4" />
               Logout
