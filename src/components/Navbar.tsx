@@ -105,19 +105,19 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 glass-nav">
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex justify-between items-center gap-4">
-          {/* Top Left: Larger Colored Logo + Bold Logo-Colored "Slash Hire" */}
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-24 flex justify-between items-center gap-4">
+          {/* Top Left: Extra-Large Colored Logo + Bold Logo-Colored "Slash Hire" */}
           <div className="flex items-center gap-7 h-full">
             <Link
               href={isRecruiterOrAdmin ? '/recruiter' : '/'}
-              className="flex items-center gap-3 shrink-0"
+              className="flex items-center gap-3.5 shrink-0"
             >
               <img
                 src="/logo.png"
                 alt="Slash Hire Logo"
-                className="h-12 w-12 object-contain"
+                className="h-16 w-16 object-contain"
               />
-              <span className="text-2xl sm:text-3xl font-black tracking-tight text-teal-800 dark:text-teal-400">
+              <span className="text-3xl sm:text-4xl font-black tracking-tight text-teal-800 dark:text-teal-400">
                 Slash <span className="text-amber-600 dark:text-amber-400">Hire</span>
               </span>
             </Link>
