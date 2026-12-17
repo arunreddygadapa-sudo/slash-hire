@@ -13,6 +13,56 @@ interface Job {
   salary_range: string;
   description: string;
   required_skills: string[];
+  created_at?: string;
+}
+
+function buildJobPostingSchema(job: Job) {
+  const datePosted = job.created_at
+    ? new Date(job.created_at).toISOString()
+    : new Date().toISOString();
+
+  const validThroughDate = new Date(datePosted);
+  validThroughDate.setDate(validThroughDate.getDate() + 60);
+
+  const isRemote = (job.location || '').toLowerCase().includes('remote');
+
+  return {
+    '@context': 'https://schema.org/',
+    '@type': 'JobPosting',
+    title: job.title,
+    description: job.description || `${job.title} opening on Slash Hire.`,
+    datePosted,
+    validThrough: validThroughDate.toISOString(),
+    employmentType: 'FULL_TIME',
+    directApply: true,
+    hiringOrganization: {
+      '@type': 'Organization',
+      name: 'Slash Hire — Cognisys IT Solutions',
+      sameAs: 'https://slashhire.in',
+      logo: 'https://slashhire.in/icon.png',
+    },
+    ...(isRemote
+      ? {
+          jobLocationType: 'TELECOMMUTE',
+          applicantLocationRequirements: {
+            '@type': 'Country',
+            name: 'India',
+          },
+        }
+      : {
+          jobLocation: {
+            '@type': 'Place',
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: job.location || 'Hyderabad',
+              addressCountry: 'IN',
+            },
+          },
+        }),
+    ...(job.required_skills?.length
+      ? { skills: job.required_skills.join(', ') }
+      : {}),
+  };
 }
 
 function JobDetailContent() {
@@ -176,8 +226,15 @@ function JobDetailContent() {
     );
   }
 
+  const jobPostingSchema = buildJobPostingSchema(job);
+
   return (
     <div className="min-h-screen bg-transparent py-10 px-4">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingSchema) }}
+      />
+
       <div className="max-w-4xl mx-auto">
         <Link
           href="/"
