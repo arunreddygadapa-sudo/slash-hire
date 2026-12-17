@@ -113,12 +113,13 @@ export async function GET(req: Request) {
 
     const raw = await serpRes.json();
 
-    // Extract jobs array defensively across SERPHouse response structures
+    // Extract jobs array from SERPHouse response
     const rawList: any[] =
+      raw?.results?.results?.jobs ||
       raw?.results?.results?.jobs_results ||
-      raw?.results?.jobs_results ||
       raw?.results?.jobs ||
-      raw?.jobs_results ||
+      raw?.results?.jobs_results ||
+      raw?.jobs ||
       [];
 
     const jobs: ExternalJob[] = rawList.map((item: any, idx: number) => {
@@ -131,6 +132,14 @@ export async function GET(req: Request) {
             }))
         : [];
 
+      const extensions: string[] = Array.isArray(item.extensions) ? item.extensions : [];
+      const postedFromExt = extensions.find((e) =>
+        /(ago|today|yesterday|hour|day|week|month)/i.test(e)
+      );
+      const scheduleFromExt = extensions.find((e) =>
+        /(full-time|part-time|contract|intern|freelance)/i.test(e)
+      );
+
       const primaryUrl =
         applyOptions[0]?.link ||
         item.share_link ||
@@ -139,18 +148,26 @@ export async function GET(req: Request) {
 
       const viaClean = (item.via || applyOptions[0]?.title || 'External Portal')
         .replace(/^via\s+/i, '')
-        .replace(/^Apply on\s+/i, '')
+        .replace(/^Apply\s+(directly\s+)?on\s+/i, '')
         .trim();
 
       return {
-        id: item.job_id || `ext-${idx}-${Date.now()}`,
+        id: item.job_id || `ext-${item.position || idx}-${Date.now()}`,
         title: item.title || q,
         company: item.company_name || item.company || 'Hiring Company',
         location: item.location || loc,
         via: viaClean,
-        postedAt: item.detected_extensions?.posted_at || item.posted_at || 'Recently posted',
-        scheduleType: item.detected_extensions?.schedule_type || item.schedule_type || 'Full-time',
-        description: (item.description || '').slice(0, 240),
+        postedAt:
+          item.detected_extensions?.posted_at ||
+          item.posted_at ||
+          postedFromExt ||
+          'Recently posted',
+        scheduleType:
+          item.detected_extensions?.schedule_type ||
+          item.schedule_type ||
+          scheduleFromExt ||
+          'Full-time',
+        description: (item.description || '').replace(/\s+/g, ' ').trim().slice(0, 240),
         applyUrl: primaryUrl,
         applyOptions,
       };
