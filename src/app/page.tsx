@@ -4,7 +4,9 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
-import ExternalJobsSection from '@/components/ExternalJobsSection';
+import ExternalJobsSection, {
+  type ExternalApplicationItem,
+} from '@/components/ExternalJobsSection';
 import { supabase } from '@/lib/supabase';
 import {
   Briefcase,
@@ -28,6 +30,8 @@ import {
   Phone,
   Layers,
   UserCheck,
+  ExternalLink,
+  Building2,
 } from 'lucide-react';
 
 interface JobItem {
@@ -95,6 +99,7 @@ function CandidateHomeContent() {
   const [activeTab, setActiveTab] = useState<'recommended' | 'applies' | 'pending'>('recommended');
   const [jobs, setJobs] = useState<JobItem[]>([]);
   const [applications, setApplications] = useState<ApplicationItem[]>([]);
+  const [externalApps, setExternalApps] = useState<ExternalApplicationItem[]>([]);
 
   // Live AI Match & Skill-Gap X-Ray State
   const [skillsInput, setSkillsInput] = useState('');
@@ -179,6 +184,15 @@ function CandidateHomeContent() {
       }
 
       if (appsData) setApplications(appsData as ApplicationItem[]);
+
+      const { data: extAppsData } = await supabase
+        .from('external_applications')
+        .select('*')
+        .eq('candidate_email', email.toLowerCase().trim())
+        .order('created_at', { ascending: false });
+
+      if (extAppsData) setExternalApps(extAppsData as ExternalApplicationItem[]);
+
       setLoading(false);
     }
 
@@ -240,6 +254,7 @@ function CandidateHomeContent() {
     (a) => !(a.video_url || a.screening_video_url || a.ai_score != null || a.screening_score != null)
   );
   const screenedCount = applications.length - pendingApps.length;
+  const totalApplicationsCount = applications.length + externalApps.length;
 
   const q = searchTerm.trim().toLowerCase();
   const loc = locationTerm.trim().toLowerCase();
@@ -266,6 +281,15 @@ function CandidateHomeContent() {
   const filteredApps = applications.filter((app) => {
     const matchesKeyword = !q || (app.jobs?.title || '').toLowerCase().includes(q);
     const matchesLocation = !loc || (app.jobs?.location || '').toLowerCase().includes(loc);
+    return matchesKeyword && matchesLocation;
+  });
+
+  const filteredExternalApps = externalApps.filter((app) => {
+    const matchesKeyword =
+      !q ||
+      app.job_title.toLowerCase().includes(q) ||
+      app.company.toLowerCase().includes(q);
+    const matchesLocation = !loc || (app.location || '').toLowerCase().includes(loc);
     return matchesKeyword && matchesLocation;
   });
 
@@ -350,7 +374,7 @@ function CandidateHomeContent() {
                   <div className="grid grid-cols-2 gap-2 divide-x divide-black/10">
                     <div>
                       <p className="text-[11px] text-neutral-600">Applications</p>
-                      <p className="text-lg font-black text-black">{applications.length}</p>
+                      <p className="text-lg font-black text-black">{totalApplicationsCount}</p>
                     </div>
                     <div className="pl-3">
                       <p className="text-[11px] text-neutral-600">AI Screened</p>
@@ -431,7 +455,7 @@ function CandidateHomeContent() {
                   }`}
                 >
                   <Briefcase className="w-4 h-4" />
-                  My Applications ({applications.length})
+                  My Applications ({totalApplicationsCount})
                 </button>
               )}
               {profileId && (
@@ -485,7 +509,7 @@ function CandidateHomeContent() {
                         : 'border-transparent text-neutral-500 hover:text-black'
                     }`}
                   >
-                    Applies ({filteredApps.length})
+                    Applies ({filteredApps.length + filteredExternalApps.length})
                   </button>
                   <button
                     onClick={() => setActiveTab('pending')}
@@ -623,27 +647,19 @@ function CandidateHomeContent() {
                   })}
                 </div>
               )
-            ) : (
+            ) : activeTab === 'pending' ? (
               <div className="grid gap-3.5">
-                {(activeTab === 'pending' ? pendingApps : filteredApps).length === 0 ? (
+                {pendingApps.length === 0 ? (
                   <p className="py-10 text-center text-sm text-neutral-500">
-                    {activeTab === 'pending'
-                      ? 'All caught up! No pending AI screenings.'
-                      : 'No applications found yet.'}
+                    All caught up! No pending AI screenings.
                   </p>
                 ) : (
-                  (activeTab === 'pending' ? pendingApps : filteredApps).map((app) => {
+                  pendingApps.map((app) => {
                     const rawStatus = (app.stage || app.status || 'applied').toLowerCase();
                     const statusInfo = STATUS_STYLES[rawStatus] || {
                       label: rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1),
                       badge: 'bg-white text-neutral-800 border-black/15',
                     };
-                    const done = Boolean(
-                      app.video_url ||
-                        app.screening_video_url ||
-                        app.ai_score != null ||
-                        app.screening_score != null
-                    );
 
                     return (
                       <div
@@ -671,23 +687,126 @@ function CandidateHomeContent() {
                           </p>
                         </div>
 
-                        {!done ? (
-                          <Link
-                            href={`/screening/${app.id}`}
-                            className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full shrink-0"
-                          >
-                            <Video className="w-3.5 h-3.5" />
-                            Start AI Screening
-                          </Link>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-black bg-white border border-black/20 px-3 py-1.5 rounded-full shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Screened
-                          </span>
-                        )}
+                        <Link
+                          href={`/screening/${app.id}`}
+                          className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full shrink-0"
+                        >
+                          <Video className="w-3.5 h-3.5" />
+                          Start AI Screening
+                        </Link>
                       </div>
                     );
                   })
+                )}
+              </div>
+            ) : (
+              <div className="grid gap-3.5">
+                {filteredApps.length === 0 && filteredExternalApps.length === 0 ? (
+                  <p className="py-10 text-center text-sm text-neutral-500">
+                    No applications found yet.
+                  </p>
+                ) : (
+                  <>
+                    {filteredApps.map((app) => {
+                      const rawStatus = (app.stage || app.status || 'applied').toLowerCase();
+                      const statusInfo = STATUS_STYLES[rawStatus] || {
+                        label: rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1),
+                        badge: 'bg-white text-neutral-800 border-black/15',
+                      };
+                      const done = Boolean(
+                        app.video_url ||
+                          app.screening_video_url ||
+                          app.ai_score != null ||
+                          app.screening_score != null
+                      );
+
+                      return (
+                        <div
+                          key={app.id}
+                          className="p-4 rounded-2xl bg-white/70 dark:bg-neutral-900/65 border border-black/10 dark:border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        >
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-bold text-black capitalize">
+                                {app.jobs?.title || 'Open Position'}
+                              </h3>
+                              <span
+                                className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${statusInfo.badge}`}
+                              >
+                                {statusInfo.label}
+                              </span>
+                            </div>
+                            <p className="text-xs text-neutral-600">
+                              Applied{' '}
+                              {new Date(app.created_at).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </p>
+                          </div>
+
+                          {!done ? (
+                            <Link
+                              href={`/screening/${app.id}`}
+                              className="glass-btn-primary inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full shrink-0"
+                            >
+                              <Video className="w-3.5 h-3.5" />
+                              Start AI Screening
+                            </Link>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-black bg-white border border-black/20 px-3 py-1.5 rounded-full shrink-0">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Screened
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {filteredExternalApps.map((ext) => (
+                      <div
+                        key={ext.id}
+                        className="p-4 rounded-2xl bg-white/70 dark:bg-neutral-900/65 border border-black/10 dark:border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-bold text-black">{ext.job_title}</h3>
+                            <span className="glass-pill px-2.5 py-0.5 rounded-full text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                              External · via {ext.via}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600">
+                            <span className="inline-flex items-center gap-1">
+                              <Building2 className="w-3.5 h-3.5" /> {ext.company}
+                            </span>
+                            {ext.location && (
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin className="w-3.5 h-3.5" /> {ext.location}
+                              </span>
+                            )}
+                            <span>
+                              Clicked{' '}
+                              {new Date(ext.created_at).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </div>
+                        </div>
+
+                        <a
+                          href={ext.apply_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="glass-btn-secondary inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full shrink-0"
+                        >
+                          View Listing <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    ))}
+                  </>
                 )}
               </div>
             )}
@@ -698,6 +817,10 @@ function CandidateHomeContent() {
             query={searchTerm}
             location={locationTerm}
             searchTrigger={externalSearchTrigger}
+            userEmail={userEmail}
+            onExternalApply={(newApp) =>
+              setExternalApps((prev) => [newApp, ...prev])
+            }
           />
         </section>
 

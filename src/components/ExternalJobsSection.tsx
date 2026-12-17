@@ -1,20 +1,50 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ExternalLink, Globe, Clock, MapPin, Building2, Loader2, Search } from 'lucide-react';
+import {
+  ExternalLink,
+  Globe,
+  Clock,
+  MapPin,
+  Building2,
+  Loader2,
+  Search,
+  CheckCircle2,
+} from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 import type { ExternalJob } from '@/app/api/jobs/external/route';
+
+export interface ExternalApplicationItem {
+  id: string;
+  candidate_email: string;
+  job_title: string;
+  company: string;
+  location?: string | null;
+  via: string;
+  apply_url: string;
+  created_at: string;
+}
 
 interface Props {
   query: string;
   location: string;
   searchTrigger?: number;
+  userEmail?: string;
+  onExternalApply?: (app: ExternalApplicationItem) => void;
 }
 
-export default function ExternalJobsSection({ query, location, searchTrigger = 0 }: Props) {
+export default function ExternalJobsSection({
+  query,
+  location,
+  searchTrigger = 0,
+  userEmail = '',
+  onExternalApply,
+}: Props) {
   const [jobs, setJobs] = useState<ExternalJob[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState('');
+  const [trackedIds, setTrackedIds] = useState<Record<string, boolean>>({});
 
   const fetchExternalJobs = async () => {
     const q = query.trim();
@@ -52,6 +82,36 @@ export default function ExternalJobsSection({ query, location, searchTrigger = 0
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTrigger]);
+
+  const handleTrackApply = async (job: ExternalJob, applyUrl: string, viaLabel: string) => {
+    setTrackedIds((prev) => ({ ...prev, [job.id]: true }));
+
+    if (!userEmail) return;
+
+    const cleanVia = viaLabel
+      .replace(/^Apply\s+(directly\s+)?on\s+/i, '')
+      .replace(/^via\s+/i, '')
+      .trim() || job.via;
+
+    const { data, error: insertError } = await supabase
+      .from('external_applications')
+      .insert([
+        {
+          candidate_email: userEmail.toLowerCase().trim(),
+          job_title: job.title,
+          company: job.company,
+          location: job.location,
+          via: cleanVia,
+          apply_url: applyUrl,
+        },
+      ])
+      .select('*')
+      .single();
+
+    if (!insertError && data && onExternalApply) {
+      onExternalApply(data as ExternalApplicationItem);
+    }
+  };
 
   return (
     <div className="glass-card p-5 space-y-4">
@@ -120,9 +180,16 @@ export default function ExternalJobsSection({ query, location, searchTrigger = 0
                   </div>
                 </div>
 
-                <span className="glass-pill px-2.5 py-1 rounded-full text-[11px] font-bold text-amber-700 dark:text-amber-400">
-                  via {job.via}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {trackedIds[job.id] && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-black text-white">
+                      <CheckCircle2 className="w-3 h-3" /> Tracked
+                    </span>
+                  )}
+                  <span className="glass-pill px-2.5 py-1 rounded-full text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                    via {job.via}
+                  </span>
+                </div>
               </div>
 
               {job.description && (
@@ -137,6 +204,7 @@ export default function ExternalJobsSection({ query, location, searchTrigger = 0
                       href={opt.link}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => handleTrackApply(job, opt.link, opt.title)}
                       className={
                         i === 0
                           ? 'glass-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl'
@@ -151,6 +219,7 @@ export default function ExternalJobsSection({ query, location, searchTrigger = 0
                     href={job.applyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => handleTrackApply(job, job.applyUrl, job.via)}
                     className="glass-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl"
                   >
                     Apply on {job.via} <ExternalLink className="w-3 h-3" />
