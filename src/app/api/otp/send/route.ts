@@ -18,7 +18,7 @@ export async function POST(req: Request) {
 
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
     );
 
     const { error: dbError } = await supabase.from('otp_verifications').insert([
@@ -32,12 +32,16 @@ export async function POST(req: Request) {
     ]);
 
     if (dbError) {
-      return NextResponse.json({ error: 'Failed to generate OTP.' }, { status: 500 });
+      console.error('OTP DB insert error:', dbError);
+      return NextResponse.json(
+        { error: 'Failed to generate OTP.', details: dbError.message },
+        { status: 500 }
+      );
     }
 
     // 1. Send Real Email OTP via Resend
     if (channel === 'email' && process.env.RESEND_API_KEY) {
-      await fetch('https://api.resend.com/emails', {
+      const resendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -56,13 +60,22 @@ export async function POST(req: Request) {
         }),
       });
 
+      if (!resendRes.ok) {
+        const errText = await resendRes.text();
+        console.error('Resend OTP email error:', resendRes.status, errText);
+        return NextResponse.json(
+          { error: 'Failed to send OTP email.' },
+          { status: 502 }
+        );
+      }
+
       return NextResponse.json({ success: true, message: 'OTP sent to your email.' });
     }
 
     // 2. Send Real SMS OTP via Fast2SMS (if FAST2SMS_API_KEY is configured in Vercel)
     if (channel === 'sms' && process.env.FAST2SMS_API_KEY) {
       const digits = cleanTarget.replace(/\D/g, '').slice(-10);
-      await fetch('https://www.fast2sms.com/dev/bulkV2', {
+      const smsRes = await fetch('https://www.fast2sms.com/dev/bulkV2', {
         method: 'POST',
         headers: {
           authorization: process.env.FAST2SMS_API_KEY,
@@ -75,17 +88,27 @@ export async function POST(req: Request) {
         }),
       });
 
+      if (!smsRes.ok) {
+        const errText = await smsRes.text();
+        console.error('Fast2SMS OTP error:', smsRes.status, errText);
+        return NextResponse.json(
+          { error: 'Failed to send OTP SMS.' },
+          { status: 502 }
+        );
+      }
+
       return NextResponse.json({ success: true, message: 'OTP sent via SMS.' });
     }
 
-    // Fallback Test Mode (until SMS gateway key is added)
+    // Fallback Test Mode (until email/SMS gateway key is added)
     return NextResponse.json({
       success: true,
       testMode: true,
       devOtp: code,
       message: `Test Mode OTP: ${code}`,
     });
-  } catch {
+  } catch (err) {
+    console.error('OTP send unexpected error:', err);
     return NextResponse.json({ error: 'Could not send OTP.' }, { status: 500 });
   }
 }
