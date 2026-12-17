@@ -16,6 +16,33 @@ export interface ExternalJob {
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
+const CANONICAL_INDIA_LOCATIONS: Record<string, string> = {
+  hyderabad: 'Hyderabad,Telangana,India',
+  bengaluru: 'Bengaluru,Karnataka,India',
+  bangalore: 'Bengaluru,Karnataka,India',
+  mumbai: 'Mumbai,Maharashtra,India',
+  pune: 'Pune,Maharashtra,India',
+  chennai: 'Chennai,Tamil Nadu,India',
+  delhi: 'New Delhi,Delhi,India',
+  'new delhi': 'New Delhi,Delhi,India',
+  noida: 'Noida,Uttar Pradesh,India',
+  gurugram: 'Gurugram,Haryana,India',
+  gurgaon: 'Gurugram,Haryana,India',
+  kolkata: 'Kolkata,West Bengal,India',
+  ahmedabad: 'Ahmedabad,Gujarat,India',
+  jaipur: 'Jaipur,Rajasthan,India',
+  kochi: 'Kochi,Kerala,India',
+  visakhapatnam: 'Visakhapatnam,Andhra Pradesh,India',
+  vizag: 'Visakhapatnam,Andhra Pradesh,India',
+  vijayawada: 'Vijayawada,Andhra Pradesh,India',
+};
+
+function resolveSerpLocation(rawLoc: string): string {
+  const cleaned = rawLoc.trim().toLowerCase();
+  if (!cleaned || cleaned === 'remote' || cleaned === 'india') return 'India';
+  return CANONICAL_INDIA_LOCATIONS[cleaned] || 'India';
+}
+
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -70,7 +97,7 @@ export async function GET(req: Request) {
           domain: 'google.co.in',
           lang: 'en',
           device: 'desktop',
-          loc: loc.toLowerCase() === 'remote' ? 'India' : `${loc},India`,
+          loc: resolveSerpLocation(loc),
         },
       }),
     });
