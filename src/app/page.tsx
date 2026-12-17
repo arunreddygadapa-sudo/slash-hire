@@ -90,6 +90,7 @@ function CandidateHomeContent() {
   // Indeed-style dual search bar state
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [locationTerm, setLocationTerm] = useState('');
+  const [externalSearchTrigger, setExternalSearchTrigger] = useState(0);
 
   const [activeTab, setActiveTab] = useState<'recommended' | 'applies' | 'pending'>('recommended');
   const [jobs, setJobs] = useState<JobItem[]>([]);
@@ -183,6 +184,14 @@ function CandidateHomeContent() {
 
     loadPortal();
   }, [router]);
+
+  const handleUnifiedSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setActiveTab('recommended');
+    if (searchTerm.trim()) {
+      setExternalSearchTrigger((prev) => prev + 1);
+    }
+  };
 
   const handleRunAiMatch = async () => {
     const parsedSkills = skillsInput
@@ -280,7 +289,10 @@ function CandidateHomeContent() {
         </div>
 
         {/* Indeed-Style Split Pill Search Bar */}
-        <div className="glass-pill rounded-2xl sm:rounded-full p-2 max-w-3xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <form
+          onSubmit={handleUnifiedSearch}
+          className="glass-pill rounded-2xl sm:rounded-full p-2 max-w-3xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+        >
           <div className="flex items-center gap-2.5 flex-1 px-3 py-2">
             <Search className="w-4 h-4 text-neutral-500 shrink-0" />
             <input
@@ -306,13 +318,12 @@ function CandidateHomeContent() {
           </div>
 
           <button
-            type="button"
-            onClick={() => setActiveTab('recommended')}
+            type="submit"
             className="glass-btn-primary text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-xl sm:rounded-full shrink-0"
           >
             Find jobs
           </button>
-        </div>
+        </form>
       </section>
 
       {/* Main 3-Column Job Portal */}
@@ -683,7 +694,11 @@ function CandidateHomeContent() {
           </div>
 
           {/* Live External Portal Search (Naukri, LinkedIn, Indeed via SERPHouse) */}
-          <ExternalJobsSection query={searchTerm} location={locationTerm} />
+          <ExternalJobsSection
+            query={searchTerm}
+            location={locationTerm}
+            searchTrigger={externalSearchTrigger}
+          />
         </section>
 
         {/* RIGHT SIDEBAR: C-Agent Download & Free Interview Tips */}

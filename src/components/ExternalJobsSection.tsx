@@ -1,15 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ExternalLink, Globe, Clock, MapPin, Building2, Loader2, Search } from 'lucide-react';
 import type { ExternalJob } from '@/app/api/jobs/external/route';
 
 interface Props {
   query: string;
   location: string;
+  searchTrigger?: number;
 }
 
-export default function ExternalJobsSection({ query, location }: Props) {
+export default function ExternalJobsSection({ query, location, searchTrigger = 0 }: Props) {
   const [jobs, setJobs] = useState<ExternalJob[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -45,6 +46,13 @@ export default function ExternalJobsSection({ query, location }: Props) {
     }
   };
 
+  useEffect(() => {
+    if (searchTrigger > 0 && query.trim()) {
+      fetchExternalJobs();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTrigger]);
+
   return (
     <div className="glass-card p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -73,7 +81,7 @@ export default function ExternalJobsSection({ query, location }: Props) {
             </>
           ) : (
             <>
-              <Search className="w-3.5 h-3.5" /> Search External Portals
+              <Search className="w-3.5 h-3.5" /> Refresh External
             </>
           )}
         </button>
