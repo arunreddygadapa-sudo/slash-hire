@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import ExternalJobsSection from '@/components/ExternalJobsSection';
 import { supabase } from '@/lib/supabase';
 import {
   Briefcase,
@@ -442,7 +443,7 @@ function CandidateHomeContent() {
           </div>
         </aside>
 
-        {/* CENTER FEED: Jobs / Applications Tabs */}
+        {/* CENTER FEED: Jobs / Applications Tabs + External Web Jobs */}
         <section className="order-1 lg:order-2 lg:col-span-6 space-y-5">
           <div className="glass-card p-6 space-y-5">
             <div className="flex items-center justify-between gap-2">
@@ -680,6 +681,9 @@ function CandidateHomeContent() {
               </div>
             )}
           </div>
+
+          {/* Live External Portal Search (Naukri, LinkedIn, Indeed via SERPHouse) */}
+          <ExternalJobsSection query={searchTerm} location={locationTerm} />
         </section>
 
         {/* RIGHT SIDEBAR: C-Agent Download & Free Interview Tips */}
