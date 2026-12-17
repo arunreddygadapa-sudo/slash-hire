@@ -818,6 +818,7 @@ function CandidateHomeContent() {
             location={locationTerm}
             searchTrigger={externalSearchTrigger}
             userEmail={userEmail}
+            candidateSkills={skillsInput}
             onExternalApply={(newApp) =>
               setExternalApps((prev) => [newApp, ...prev])
             }
