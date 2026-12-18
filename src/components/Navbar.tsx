@@ -15,6 +15,7 @@ import {
   User,
   Info,
   Menu,
+  CreditCard,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -90,6 +91,7 @@ export default function Navbar() {
     { href: '/about', label: 'Why Slash Hire' },
     { href: '/download-agent', label: 'C-Agent' },
     { href: '/profile', label: 'My Profile' },
+    { href: '/employer/billing', label: 'Billing' },
   ];
 
   const recruiterLinks = [
@@ -160,7 +162,7 @@ export default function Navbar() {
             <div className="hidden md:flex items-center gap-4 text-sm">
               {isRecruiterOrAdmin && (
                 <Link
-                  href="/employer/jobs/new"
+                  href="/recruiter/post-job"
                   className="glass-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
@@ -309,6 +311,14 @@ export default function Navbar() {
                 >
                   <User className="w-4 h-4 text-black" />
                   My Profile
+                </Link>
+                <Link
+                  href="/employer/billing"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-800 hover:bg-black/5 transition"
+                >
+                  <CreditCard className="w-4 h-4 text-black" />
+                  Billing
                 </Link>
                 <Link
                   href="/about"
