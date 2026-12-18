@@ -15,12 +15,42 @@ import {
   Loader2,
   ArrowRight,
   Lock,
+  Clock,
+  MapPin,
+  Trash2,
+  XCircle,
+  RefreshCw,
+  ExternalLink,
 } from 'lucide-react';
+
+interface RecruiterPlanInfo {
+  role: string;
+  full_name: string | null;
+  company_name: string | null;
+  plan_tier: string | null;
+  plan_status: string | null;
+  plan_expires_at: string | null;
+  job_limit: number | null;
+}
+
+interface PostedJob {
+  id: string;
+  title: string;
+  company_name?: string | null;
+  location?: string | null;
+  salary?: string | null;
+  salary_disclosed?: boolean | null;
+  closes_at?: string | null;
+  created_at: string;
+}
 
 export default function RecruiterPortalPage() {
   const [loading, setLoading] = useState(true);
   const [isRecruiter, setIsRecruiter] = useState(false);
   const [recruiterName, setRecruiterName] = useState('Recruiter');
+  const [planInfo, setPlanInfo] = useState<RecruiterPlanInfo | null>(null);
+  const [myJobs, setMyJobs] = useState<PostedJob[]>([]);
+  const [jobActionId, setJobActionId] = useState<string | null>(null);
 
   // Recruiter Login State
   const [email, setEmail] = useState('');
@@ -40,22 +70,38 @@ export default function RecruiterPortalPage() {
     if (user) {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('role, full_name')
+        .select('role, full_name, company_name, plan_tier, plan_status, plan_expires_at, job_limit')
         .eq('id', user.id)
         .single();
 
       if (profile?.role === 'recruiter' || profile?.role === 'admin') {
         setIsRecruiter(true);
+        setPlanInfo(profile as RecruiterPlanInfo);
         setRecruiterName(profile.full_name || user.email?.split('@')[0] || 'Recruiter');
 
-        const [jobsRes, appsRes, poolRes] = await Promise.all([
+        const jobsQuery =
+          profile.role === 'admin'
+            ? supabase
+                .from('jobs')
+                .select('id, title, company_name, location, salary, salary_disclosed, closes_at, created_at')
+                .order('created_at', { ascending: false })
+            : supabase
+                .from('jobs')
+                .select('id, title, company_name, location, salary, salary_disclosed, closes_at, created_at')
+                .eq('recruiter_id', user.id)
+                .order('created_at', { ascending: false });
+
+        const [myJobsRes, jobsCountRes, appsRes, poolRes] = await Promise.all([
+          jobsQuery,
           supabase.from('jobs').select('id', { count: 'exact', head: true }),
           supabase.from('applications').select('id', { count: 'exact', head: true }),
           supabase.from('candidate_profiles').select('id', { count: 'exact', head: true }),
         ]);
 
+        if (myJobsRes.data) setMyJobs(myJobsRes.data as PostedJob[]);
+
         setStats({
-          jobs: jobsRes.count || 0,
+          jobs: profile.role === 'admin' ? jobsCountRes.count || 0 : myJobsRes.data?.length || 0,
           applicants: appsRes.count || 0,
           talentPool: poolRes.count || 0,
         });
@@ -105,6 +151,57 @@ export default function RecruiterPortalPage() {
     setSigningIn(false);
     window.location.reload();
   };
+
+  const handleCloseJobNow = async (jobId: string) => {
+    setJobActionId(jobId);
+    const closedTime = new Date(Date.now() - 60 * 1000).toISOString();
+    const { error } = await supabase
+      .from('jobs')
+      .update({ closes_at: closedTime })
+      .eq('id', jobId);
+
+    if (!error) {
+      setMyJobs((prev) =>
+        prev.map((j) => (j.id === jobId ? { ...j, closes_at: closedTime } : j))
+      );
+    }
+    setJobActionId(null);
+  };
+
+  const handleReopenJob = async (jobId: string) => {
+    setJobActionId(jobId);
+    const nextDate = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
+    const { error } = await supabase
+      .from('jobs')
+      .update({ closes_at: nextDate })
+      .eq('id', jobId);
+
+    if (!error) {
+      setMyJobs((prev) =>
+        prev.map((j) => (j.id === jobId ? { ...j, closes_at: nextDate } : j))
+      );
+    }
+    setJobActionId(null);
+  };
+
+  const handleDeleteJob = async (jobId: string) => {
+    if (!confirm('Delete this job posting permanently?')) return;
+    setJobActionId(jobId);
+    const { error } = await supabase.from('jobs').delete().eq('id', jobId);
+    if (!error) {
+      setMyJobs((prev) => prev.filter((j) => j.id !== jobId));
+      setStats((prev) => ({ ...prev, jobs: Math.max(0, prev.jobs - 1) }));
+    }
+    setJobActionId(null);
+  };
+
+  const isPlanActive =
+    planInfo?.role === 'admin' ||
+    (planInfo?.plan_status === 'active' &&
+      Boolean(
+        planInfo?.plan_expires_at &&
+          new Date(planInfo.plan_expires_at).getTime() > Date.now()
+      ));
 
   return (
     <div className="min-h-screen bg-transparent flex flex-col">
@@ -184,8 +281,28 @@ export default function RecruiterPortalPage() {
             {/* Welcome Header */}
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full mb-2">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Recruiter Command Center
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Recruiter Command Center
+                  </span>
+                  {planInfo && (
+                    <span
+                      className={`text-xs font-bold px-3 py-1 rounded-full uppercase ${
+                        isPlanActive
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                      }`}
+                    >
+                      {planInfo.plan_tier || 'Starter'} · {isPlanActive ? 'Active' : planInfo.plan_status || 'Inactive'}
+                      {planInfo.plan_expires_at && isPlanActive
+                        ? ` (Until ${new Date(planInfo.plan_expires_at).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })})`
+                        : ''}
+                    </span>
+                  )}
                 </div>
                 <h1 className="text-2xl font-extrabold text-slate-900 capitalize">
                   Welcome back, {recruiterName}
@@ -196,17 +313,32 @@ export default function RecruiterPortalPage() {
               </div>
 
               <Link
-                href="/employer/jobs/new"
+                href="/recruiter/post-job"
                 className="glass-btn-primary inline-flex items-center gap-2 text-white text-sm font-semibold px-5 py-2.5 rounded-full"
               >
                 <PlusCircle className="w-4 h-4" /> Post a New Job
               </Link>
             </div>
 
+            {/* Inactive / Pending Plan Banner */}
+            {!isPlanActive && (
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-amber-900 font-medium">
+                  Your recruiter plan is currently <strong>{planInfo?.plan_status || 'inactive'}</strong>. Activate or renew your 30-day / 365-day plan to unlock job posting.
+                </p>
+                <Link
+                  href="/employer/billing"
+                  className="px-4 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white hover:bg-slate-800"
+                >
+                  View Plans &amp; Renew
+                </Link>
+              </div>
+            )}
+
             {/* Quick Live Stats */}
             <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="glass-card p-5">
-                <p className="text-xs font-semibold uppercase text-slate-500">Total Jobs</p>
+                <p className="text-xs font-semibold uppercase text-slate-500">Your Posted Jobs</p>
                 <p className="text-3xl font-extrabold text-slate-900 mt-1">{stats.jobs}</p>
               </div>
               <div className="glass-card p-5">
@@ -280,10 +412,125 @@ export default function RecruiterPortalPage() {
                     <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-700 transition" />
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Manage your Slash Hire subscription and Razorpay upgrades.
+                    Manage your Slash Hire subscription and plan renewals.
                   </p>
                 </div>
               </Link>
+            </section>
+
+            {/* Manage Posted Jobs */}
+            <section className="glass-card p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                  <Briefcase className="w-5 h-5 text-teal-700" />
+                  Manage Posted Jobs ({myJobs.length})
+                </h2>
+                <Link
+                  href="/recruiter/post-job"
+                  className="text-xs font-bold text-teal-700 hover:underline"
+                >
+                  + New Job
+                </Link>
+              </div>
+
+              {myJobs.length === 0 ? (
+                <p className="text-sm text-slate-500 py-6 text-center">
+                  You haven&apos;t posted any jobs yet. Click <strong>Post a New Job</strong> to publish your first role.
+                </p>
+              ) : (
+                <div className="divide-y divide-slate-200/70">
+                  {myJobs.map((job) => {
+                    const isClosed = Boolean(
+                      job.closes_at && new Date(job.closes_at).getTime() < Date.now()
+                    );
+                    const isBusy = jobActionId === job.id;
+
+                    return (
+                      <div
+                        key={job.id}
+                        className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-slate-900">{job.title}</span>
+                            <span
+                              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase ${
+                                isClosed
+                                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              }`}
+                            >
+                              {isClosed ? 'Closed' : 'Open'}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                            {job.location && (
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin className="w-3.5 h-3.5" /> {job.location}
+                              </span>
+                            )}
+                            <span>
+                              {job.salary_disclosed === false
+                                ? 'Salary: Not Disclosed'
+                                : job.salary || 'Salary: Competitive'}
+                            </span>
+                            {job.closes_at && (
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5" />
+                                {isClosed
+                                  ? 'Closed'
+                                  : `Closes ${new Date(job.closes_at).toLocaleDateString('en-IN', {
+                                      day: 'numeric',
+                                      month: 'short',
+                                    })}`}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <Link
+                            href={`/jobs/${job.id}`}
+                            target="_blank"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" /> View
+                          </Link>
+
+                          {isClosed ? (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleReopenJob(job.id)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-50"
+                            >
+                              <RefreshCw className="w-3.5 h-3.5" /> Reopen (+15d)
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleCloseJobNow(job.id)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 disabled:opacity-50"
+                            >
+                              <XCircle className="w-3.5 h-3.5" /> Close Now
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleDeleteJob(job.id)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> Delete
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </section>
           </div>
         )}
