@@ -51,13 +51,17 @@ export default function PostJobPage() {
   const [description, setDescription] = useState('');
   const [requirements, setRequirements] = useState('');
   const [niceToHave, setNiceToHave] = useState('');
-  const [closesAt, setClosesAt] = useState(addDaysToIsoDate(15));
+  const [closesAt, setClosesAt] = useState('');
+  const [minCloseDate, setMinCloseDate] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
+    setClosesAt(addDaysToIsoDate(15));
+    setMinCloseDate(addDaysToIsoDate(1));
+
     const loadProfile = async () => {
       const {
         data: { user },
@@ -432,7 +436,7 @@ export default function PostJobPage() {
                     <input
                       type="date"
                       required
-                      min={addDaysToIsoDate(1)}
+                      min={minCloseDate}
                       value={closesAt}
                       onChange={(e) => setClosesAt(e.target.value)}
                       className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-black/15 bg-white text-black"
